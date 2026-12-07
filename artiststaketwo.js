@@ -113,13 +113,6 @@
         }]
       },
       {
-        name: "NekoPumpkin",
-        anchor: "#nekopumpkin",
-        image: "https://github.com/DoodleBun/booyahstuff/raw/main/np.png",
-        trading: false,
-        comingSoon: true
-      },
-      {
         name: "Valkyrie Art",
         anchor: "#valkyrieart",
         image: "https://github.com/DoodleBun/booyahstuff/raw/main/va.jpg",
