@@ -34,8 +34,11 @@
     { name: "Zenelionn",         icon: "ze.jpg",       profileUrl: "https://booyahtcg.com/#zenelionn",        volumes: [{ id: "ze", label: "Volume 1", n: 10 }] }
   ];
 
+  // How many cards are visible on each side of the active one (3 => 7 cards on screen).
+  var VISIBLE_RADIUS = 3;
   // How many slides are kept in the DOM on each side of the active card.
-  // Everything further away is removed so its image can be freed from memory.
+  // The extra ones beyond VISIBLE_RADIUS are invisible and only pre-load/pre-decode
+  // their image so cards never pop in half-loaded. Everything further is removed.
   var WINDOW_RADIUS = 5;
 
   var state = {
@@ -57,6 +60,7 @@
   var gridDirty = true;
   var updateQueued = false;
   var inspectorIdx = 0;
+  var carouselSyncPending = false;
 
   function pad(n) {
     return n < 10 ? "0" + n : "" + n;
@@ -394,9 +398,26 @@
     hint.className = "by-zoom-hint";
     hint.textContent = "Click to Zoom";
 
-    slide.appendChild(makeImg(card.url, card.alt));
+    var img = makeImg(card.url, card.alt);
+    slide.appendChild(img);
     slide.appendChild(shield);
     slide.appendChild(hint);
+
+    // Stay invisible until the image is fully decoded, so decoding never
+    // happens in the middle of an animation (that is what causes frame drops).
+    slide._ready = false;
+    var markReady = function () {
+      if (!slide._ready) {
+        slide._ready = true;
+        queueUpdate();
+      }
+    };
+    if (img.decode) {
+      img.decode().then(markReady, markReady);
+    } else {
+      img.addEventListener("load", markReady);
+      img.addEventListener("error", markReady);
+    }
     return slide;
   }
 
@@ -425,7 +446,7 @@
 
     slide.classList.toggle("is-center", offset === 0);
 
-    if (abs > 4) {
+    if (abs > VISIBLE_RADIUS) {
       slide.style.opacity = "0";
       slide.style.pointerEvents = "none";
       slide.style.zIndex = "0";
@@ -439,8 +460,8 @@
     var scale = offset === 0 ? 1 : Math.max(0.56, 1 - abs * 0.11);
 
     slide.style.zIndex = String(20 - abs);
-    slide.style.opacity = "1";
-    slide.style.pointerEvents = "auto";
+    slide.style.opacity = slide._ready ? "1" : "0";
+    slide.style.pointerEvents = slide._ready ? "auto" : "none";
     slide.style.transform =
       "translate(-50%, -50%) translateX(" + tx + "px) translateZ(" + tz + "px) rotateY(" + rotY + "deg) scale(" + scale + ")";
   }
@@ -690,30 +711,14 @@
     if (!viewport) return;
 
     var startX = 0;
-    var startY = 0;
     var tracking = false;
-    var isHorizontalSwipe = false;
 
     viewport.addEventListener("touchstart", function (e) {
       if (e.touches.length === 1) {
         startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
         tracking = true;
-        isHorizontalSwipe = false;
       }
     }, { passive: true });
-
-    viewport.addEventListener("touchmove", function (e) {
-      if (!tracking || e.touches.length !== 1) return;
-      var dx = e.touches[0].clientX - startX;
-      var dy = e.touches[0].clientY - startY;
-      if (!isHorizontalSwipe && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
-        isHorizontalSwipe = true;
-      }
-      if (isHorizontalSwipe) {
-        e.preventDefault();
-      }
-    }, { passive: false });
 
     viewport.addEventListener("touchend", function (e) {
       if (!tracking) return;
@@ -729,7 +734,6 @@
 
     viewport.addEventListener("touchcancel", function () {
       tracking = false;
-      isHorizontalSwipe = false;
     }, { passive: true });
 
     var mouseDown = false;
@@ -799,6 +803,10 @@
     if (img) img.removeAttribute("src");
     document.documentElement.classList.remove("booyah-modal-open");
     document.body.classList.remove("booyah-modal-open");
+    if (carouselSyncPending) {
+      carouselSyncPending = false;
+      queueUpdate();
+    }
   }
 
   // Makes inline onclick="closeCardInspector()" attributes elsewhere on the page work
@@ -815,7 +823,9 @@
       img.alt = state.cards[inspectorIdx].alt;
     }
     if (inner) inner.style.transform = "";
-    goToSlide(inspectorIdx);
+    // Don't animate the carousel behind the open lightbox; it syncs when closing
+    state.slideIdx = inspectorIdx;
+    carouselSyncPending = true;
   }
 
   function bindInspectorEvents() {
