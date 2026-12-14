@@ -1,7 +1,3 @@
-/* =========================================================================
-   BOOYAH! TCG — CAROUSEL CARD DISPLAY (CARRD COMPATIBLE)
-   ========================================================================= */
-
 (function () {
   var CARD_BASE = "https://raw.githubusercontent.com/DoodleBun/wafrcardbooyahtcgpreview/main/";
   var ICON_BASE = "https://raw.githubusercontent.com/DoodleBun/booyahstuff/main/";
@@ -102,7 +98,6 @@
     var root = document.getElementById("booyahCarouselRoot");
     if (!root) return;
 
-    // Escape Carrd transformed ancestors for the lightbox modal
     var modal = document.getElementById("booyahInspectorModal");
     if (modal && modal.parentNode !== document.body) {
       document.body.appendChild(modal);
@@ -592,10 +587,7 @@
       setTimeout(function () { wheelLocked = false; }, 45);
     }, { passive: false });
   }
-
-  /* -------------------------------------------------------------
-     ZOOMED LIGHTBOX INSPECTOR + DRM PROTECTION
-     ------------------------------------------------------------- */
+   
   var inspectorIdx = 0;
 
   function openCardInspector(idx) {
@@ -618,19 +610,16 @@
     document.body.classList.add("booyah-modal-open");
   }
 
-  function closeCardInspector(e) {
-    var modal = document.getElementById("booyahInspectorModal");
-    if (!modal) return;
-    if (e && (e.target.closest(".inspector-card-container") || e.target.closest(".inspector-nav-btn"))) {
-      return;
-    }
-    modal.classList.remove("open");
-    modal.style.opacity = "0";
-    modal.style.pointerEvents = "none";
-    modal.style.display = "none";
-    document.documentElement.classList.remove("booyah-modal-open");
-    document.body.classList.remove("booyah-modal-open");
-  }
+function closeCardInspector() {
+  document.querySelectorAll(".booyah-inspector-modal").forEach(function (m) {
+    m.classList.remove("open");
+    m.style.opacity = "0";
+    m.style.pointerEvents = "none";
+    m.style.display = "none";
+  });
+  document.documentElement.classList.remove("booyah-modal-open");
+  document.body.classList.remove("booyah-modal-open");
+}
 
   function stepInspector(delta, e) {
     if (e) e.stopPropagation();
@@ -654,11 +643,15 @@
     var container = document.querySelector(".inspector-card-container");
     var inner = document.getElementById("booyahInspectorInner");
 
-    if (modal) modal.addEventListener("click", closeCardInspector);
-    if (closeBtn) closeBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      closeCardInspector();
-    });
+    document.addEventListener("click", function (e) {
+  var open = document.querySelector(".booyah-inspector-modal.open");
+  if (!open) return;
+  var t = e.target;
+  var clickedInside = t.closest(".inspector-card-container, .inspector-nav-btn");
+  if (t.closest(".inspector-close-btn") || (open.contains(t) && !clickedInside)) {
+    closeCardInspector();
+  }
+}, true);
     if (prevBtn) prevBtn.addEventListener("click", function (e) { stepInspector(-1, e); });
     if (nextBtn) nextBtn.addEventListener("click", function (e) { stepInspector(1, e); });
 
