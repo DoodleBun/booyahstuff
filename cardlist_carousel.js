@@ -34,12 +34,14 @@
     { name: "Zenelionn",         icon: "ze.jpg",       profileUrl: "https://booyahtcg.com/#zenelionn",        volumes: [{ id: "ze", label: "Volume 1", n: 10 }] }
   ];
 
-  // How many cards are visible on each side of the active one (3 => 7 cards on screen).
+
   var VISIBLE_RADIUS = 3;
-  // How many slides are kept in the DOM on each side of the active card.
-  // The extra ones beyond VISIBLE_RADIUS are invisible and only pre-load/pre-decode
-  // their image so cards never pop in half-loaded. Everything further is removed.
+
   var WINDOW_RADIUS = 5;
+
+  var PERSPECTIVE = 1400;
+  var Z_STEP = 95;
+  var spacingCache = 0;      // 0 = needs recalculation
 
   var state = {
     artistIdx: 0,
@@ -294,11 +296,9 @@
       grid.classList.toggle("is-hidden", letter === "ALL");
     }
 
-    if (letter === "ALL") return;
-
     document.querySelectorAll(".by-artist-card").forEach(function (card) {
       var name = card.getAttribute("data-artist-name") || "";
-      var matchesAz = name.charAt(0).toUpperCase() === letter;
+      var matchesAz = letter === "ALL" || name.charAt(0).toUpperCase() === letter;
       card.classList.toggle("is-filtered-out", !matchesAz);
     });
   }
@@ -376,9 +376,6 @@
     }
   }
 
-  /* -------------------------------------------------------------
-     CAROUSEL SLIDES (windowed: only ~11 exist at any time)
-     ------------------------------------------------------------- */
   function clearSlides() {
     var track = document.getElementById("byCarouselTrack");
     if (track) track.innerHTML = "";
@@ -394,17 +391,11 @@
     var shield = document.createElement("div");
     shield.className = "by-card-shield";
 
-    var hint = document.createElement("div");
-    hint.className = "by-zoom-hint";
-    hint.textContent = "Click to Zoom";
-
     var img = makeImg(card.url, card.alt);
     slide.appendChild(img);
     slide.appendChild(shield);
-    slide.appendChild(hint);
 
-    // Stay invisible until the image is fully decoded, so decoding never
-    // happens in the middle of an animation (that is what causes frame drops).
+
     slide._ready = false;
     var markReady = function () {
       if (!slide._ready) {
@@ -466,13 +457,29 @@
       "translate(-50%, -50%) translateX(" + tx + "px) translateZ(" + tz + "px) rotateY(" + rotY + "deg) scale(" + scale + ")";
   }
 
+
+  function getSpacing(track) {
+    if (spacingCache) return spacingCache;
+    var mobile = window.innerWidth <= 720;
+    var ideal = mobile ? 135 : 235;
+    var vw = track.clientWidth;
+    if (!vw) return ideal; // hidden (grid view): don't cache
+    var cardW = mobile ? 220 : 420;
+    var outerScale = Math.max(0.56, 1 - VISIBLE_RADIUS * 0.11);
+    var outerHalf = (cardW * outerScale * Math.cos(16 * Math.PI / 180)) / 2;
+    var persp = PERSPECTIVE / (PERSPECTIVE + Z_STEP * VISIBLE_RADIUS);
+    var maxSpacing = ((vw / 2 - 8) / persp - outerHalf) / VISIBLE_RADIUS;
+    spacingCache = Math.max(40, Math.min(ideal, maxSpacing));
+    return spacingCache;
+  }
+
   function updateCarouselPositions() {
     updateQueued = false;
     var track = document.getElementById("byCarouselTrack");
     var total = state.cards.length;
     if (!track || total === 0 || state.viewMode === "grid") return;
 
-    var spacing = window.innerWidth <= 720 ? 135 : 235;
+    var spacing = getSpacing(track);
     var cur = state.slideIdx;
 
     // Which card indexes should exist right now
@@ -533,9 +540,7 @@
     queueUpdate();
   }
 
-  /* -------------------------------------------------------------
-     THUMBNAIL STRIP (images only exist while near the viewport)
-     ------------------------------------------------------------- */
+
   function renderThumbStrip() {
     var strip = document.getElementById("byThumbStrip");
     if (!strip) return;
@@ -607,9 +612,6 @@
     }
   }
 
-  /* -------------------------------------------------------------
-     GRID VIEW (built only when shown, images load/unload on scroll)
-     ------------------------------------------------------------- */
   function renderGridView() {
     var grid = document.getElementById("byGridView");
     if (!grid) return;
@@ -691,6 +693,7 @@
           if (gridDirty) renderGridView();
         } else {
           activeThumbIdx = -1; // force re-highlight and re-center
+          spacingCache = 0;
           updateCarouselPositions();
         }
       });
@@ -703,7 +706,10 @@
     if (prev) prev.addEventListener("click", function () { goToSlide(state.slideIdx - 1); });
     if (next) next.addEventListener("click", function () { goToSlide(state.slideIdx + 1); });
 
-    window.addEventListener("resize", queueUpdate, { passive: true });
+    window.addEventListener("resize", function () {
+      spacingCache = 0;
+      queueUpdate();
+    }, { passive: true });
   }
 
   function bindSwipeAndDrag() {
@@ -768,9 +774,6 @@
     }, { passive: false });
   }
 
-  /* -------------------------------------------------------------
-     ZOOMED LIGHTBOX INSPECTOR
-     ------------------------------------------------------------- */
   function openCardInspector(idx) {
     var modal = document.getElementById("booyahInspectorModal");
     var img = document.getElementById("booyahInspectorImg");
@@ -888,6 +891,9 @@
         else if (e.key === "Escape") closeCardInspector();
         return;
       }
+      // Don't hijack arrow keys while typing (e.g. in the artist search box)
+      var tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
       // Keyboard arrows when viewing #cardlist
       var hash = (window.location.hash || "").toLowerCase();
       if (hash === "#cardlist" || !hash) {
