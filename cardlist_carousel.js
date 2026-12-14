@@ -98,6 +98,7 @@
     var root = document.getElementById("booyahCarouselRoot");
     if (!root) return;
 
+    // Escape Carrd transformed ancestors for the lightbox modal
     var modal = document.getElementById("booyahInspectorModal");
     if (modal && modal.parentNode !== document.body) {
       document.body.appendChild(modal);
@@ -587,7 +588,10 @@
       setTimeout(function () { wheelLocked = false; }, 45);
     }, { passive: false });
   }
-   
+
+  /* -------------------------------------------------------------
+     ZOOMED LIGHTBOX INSPECTOR
+     ------------------------------------------------------------- */
   var inspectorIdx = 0;
 
   function openCardInspector(idx) {
@@ -610,16 +614,19 @@
     document.body.classList.add("booyah-modal-open");
   }
 
-function closeCardInspector() {
-  document.querySelectorAll(".booyah-inspector-modal").forEach(function (m) {
-    m.classList.remove("open");
-    m.style.opacity = "0";
-    m.style.pointerEvents = "none";
-    m.style.display = "none";
-  });
-  document.documentElement.classList.remove("booyah-modal-open");
-  document.body.classList.remove("booyah-modal-open");
-}
+  function closeCardInspector() {
+    document.querySelectorAll(".booyah-inspector-modal").forEach(function (m) {
+      m.classList.remove("open");
+      m.style.opacity = "0";
+      m.style.pointerEvents = "none";
+      m.style.display = "none";
+    });
+    document.documentElement.classList.remove("booyah-modal-open");
+    document.body.classList.remove("booyah-modal-open");
+  }
+
+  // Makes inline onclick="closeCardInspector()" attributes elsewhere on the page work
+  window.closeCardInspector = closeCardInspector;
 
   function stepInspector(delta, e) {
     if (e) e.stopPropagation();
@@ -637,21 +644,22 @@ function closeCardInspector() {
 
   function bindInspectorEvents() {
     var modal = document.getElementById("booyahInspectorModal");
-    var closeBtn = document.getElementById("byInspectorClose");
     var prevBtn = document.getElementById("byInspectorPrev");
     var nextBtn = document.getElementById("byInspectorNext");
     var container = document.querySelector(".inspector-card-container");
     var inner = document.getElementById("booyahInspectorInner");
 
+    // Close on X button or backdrop click (capture phase so other scripts can't block it)
     document.addEventListener("click", function (e) {
-  var open = document.querySelector(".booyah-inspector-modal.open");
-  if (!open) return;
-  var t = e.target;
-  var clickedInside = t.closest(".inspector-card-container, .inspector-nav-btn");
-  if (t.closest(".inspector-close-btn") || (open.contains(t) && !clickedInside)) {
-    closeCardInspector();
-  }
-}, true);
+      var open = document.querySelector(".booyah-inspector-modal.open");
+      if (!open) return;
+      var t = e.target;
+      var clickedInside = t.closest(".inspector-card-container, .inspector-nav-btn");
+      if (t.closest(".inspector-close-btn") || (open.contains(t) && !clickedInside)) {
+        closeCardInspector();
+      }
+    }, true);
+
     if (prevBtn) prevBtn.addEventListener("click", function (e) { stepInspector(-1, e); });
     if (nextBtn) nextBtn.addEventListener("click", function (e) { stepInspector(1, e); });
 
