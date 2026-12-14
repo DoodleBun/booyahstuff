@@ -55,9 +55,7 @@ body.booyah-modal-open {
   pointer-events: none !important;
 }
 
-/* -------------------------------------------------------------
-   1. ARTIST DIRECTORY AT BOTTOM (A-Z + SQUARE ICON GRID)
-   ------------------------------------------------------------- */
+
 .by-artist-directory {
   margin-top: 2.75rem;
   display: flex;
@@ -286,9 +284,7 @@ body.booyah-modal-open {
   color: var(--by-muted);
 }
 
-/* -------------------------------------------------------------
-   2. ACTIVE ARTIST HEADER & CONTROLS
-   ------------------------------------------------------------- */
+
 .by-stage-header {
   position: relative;
   z-index: 30;
@@ -441,9 +437,7 @@ body.booyah-modal-open {
   color: #ffffff;
 }
 
-/* -------------------------------------------------------------
-   3. 3D COVERFLOW CAROUSEL STAGE
-   ------------------------------------------------------------- */
+
 .by-carousel-stage-wrap {
   position: relative;
   width: 100%;
@@ -470,12 +464,7 @@ body.booyah-modal-open {
   pointer-events: none;
 }
 
-/*
-  Performance notes:
-  - Only transform + opacity are animated (both run on the GPU compositor).
-  - No blur-based filters (drop-shadow) on moving cards.
-  - No borders, outlines or glow by default. A soft glow fades in on mouse hover only.
-*/
+
 .by-slide {
   position: absolute;
   top: 50%;
@@ -568,9 +557,6 @@ body.booyah-modal-open {
 .by-nav-prev { left: 0.75rem; }
 .by-nav-next { right: 0.75rem; }
 
-/* -------------------------------------------------------------
-   4. FOOTER BAR: COUNTER & THUMBNAIL STRIP
-   ------------------------------------------------------------- */
 .by-carousel-footer {
   display: flex;
   flex-direction: column;
@@ -649,9 +635,6 @@ body.booyah-modal-open {
   display: block;
 }
 
-/* -------------------------------------------------------------
-   5. OPTIONAL COMPACT GRID VIEW
-   ------------------------------------------------------------- */
 .by-grid-view {
   display: none;
   grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
@@ -690,9 +673,6 @@ body.booyah-modal-open {
   display: block;
 }
 
-/* -------------------------------------------------------------
-   6. ZOOMED LIGHTBOX INSPECTOR (APPENDED TO BODY)
-   ------------------------------------------------------------- */
 .booyah-inspector-modal {
   position: fixed;
   inset: 0;
@@ -807,9 +787,7 @@ body.booyah-modal-open {
   transform: scale(1.08);
 }
 
-/* -------------------------------------------------------------
-   7. RESPONSIVE
-   ------------------------------------------------------------- */
+
 @media (max-width: 720px) {
   .by-carousel-viewport {
     height: 350px;
