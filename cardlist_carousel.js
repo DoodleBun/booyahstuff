@@ -211,7 +211,6 @@
       updateAzButtons();
       applyArtistFilters();
       selectArtist(-1);
-      closeAzModal();
     });
     bar.appendChild(allBtn);
   }
@@ -362,6 +361,7 @@
         profileLink.removeAttribute("href");
         profileLink.removeAttribute("target");
         profileLink.classList.add("is-static");
+        profileLink.classList.add("is-all-artists");
       }
       if (volumeTabs) {
         volumeTabs.innerHTML = "";
@@ -381,6 +381,7 @@
       profileLink.target = "_blank";
       profileLink.rel = "noopener noreferrer";
       profileLink.classList.remove("is-static");
+      profileLink.classList.remove("is-all-artists");
     }
 
     if (volumeTabs) {
@@ -921,22 +922,41 @@
   }
 
   function bindInspectorEvents() {
-    var modal = document.getElementById("booyahInspectorModal");
-    var prevBtn = document.getElementById("byInspectorPrev");
-    var nextBtn = document.getElementById("byInspectorNext");
-
     document.addEventListener("click", function (e) {
       var open = document.querySelector(".booyah-inspector-modal.open");
       if (!open) return;
       var t = e.target;
+      if (t.closest(".inspector-prev-btn")) {
+        e.stopPropagation();
+        stepInspector(-1, e);
+        return;
+      }
+      if (t.closest(".inspector-next-btn")) {
+        e.stopPropagation();
+        stepInspector(1, e);
+        return;
+      }
       var clickedInside = t.closest(".inspector-card-container, .inspector-nav-btn");
       if (t.closest(".inspector-close-btn") || (open.contains(t) && !clickedInside)) {
         closeCardInspector();
       }
     }, true);
 
-    if (prevBtn) prevBtn.addEventListener("click", function (e) { stepInspector(-1, e); });
-    if (nextBtn) nextBtn.addEventListener("click", function (e) { stepInspector(1, e); });
+    var inspTouchX = 0;
+    document.addEventListener("touchstart", function (e) {
+      var open = document.querySelector(".booyah-inspector-modal.open");
+      if (!open || e.touches.length !== 1) return;
+      inspTouchX = e.touches[0].clientX;
+    }, { passive: true });
+
+    document.addEventListener("touchend", function (e) {
+      var open = document.querySelector(".booyah-inspector-modal.open");
+      if (!open || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - inspTouchX;
+      if (Math.abs(dx) > 40) {
+        stepInspector(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
 
     document.addEventListener("keydown", function (e) {
       var azModal = document.getElementById("byAzModal");
@@ -945,11 +965,17 @@
         return;
       }
 
-      var isModalOpen = modal && modal.classList.contains("open");
-      if (isModalOpen) {
-        if (e.key === "ArrowLeft") stepInspector(-1);
-        else if (e.key === "ArrowRight") stepInspector(1);
-        else if (e.key === "Escape") closeCardInspector();
+      var openModal = document.querySelector(".booyah-inspector-modal.open");
+      if (openModal) {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          stepInspector(-1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          stepInspector(1);
+        } else if (e.key === "Escape") {
+          closeCardInspector();
+        }
         return;
       }
 
