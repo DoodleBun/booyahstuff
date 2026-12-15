@@ -11,8 +11,8 @@
   --by-text: #FFFFFF;
   --by-muted: #8E95A5;
   --by-border: rgba(255, 255, 255, 0.14);
-  --by-surface: rgba(14, 16, 28, 0.82);
-  --by-surface-strong: rgba(14, 16, 28, 0.95);
+  --by-surface: rgba(14, 16, 28, 0.92);
+  --by-surface-strong: rgba(14, 16, 28, 0.97);
   --by-max-w: 1680px;
 }
 
@@ -56,124 +56,204 @@ body.booyah-modal-open {
 }
 
 /* -------------------------------------------------------------
-   1. ARTIST DIRECTORY AT BOTTOM (A-Z + SQUARE ICON GRID)
+   1. STAGE HEADER, SEARCH, A-Z BUTTON & VIEW TOGGLE
    ------------------------------------------------------------- */
-.by-artist-directory {
-  margin-top: 2.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
-
-.by-az-bar {
+.by-stage-header {
+  position: relative;
+  z-index: 30;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-}
-
-.by-az-btn {
-  min-width: 34px;
-  height: 34px;
-  padding: 0 0.55rem;
-  border-radius: 10px;
-  border: 2px solid #000000;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 18px;
   background: var(--by-surface);
-  color: var(--by-muted);
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  border: 3px solid #000000;
+  box-shadow: none;
+  margin-bottom: 1.5rem;
 }
 
-.by-az-btn:hover:not(:disabled) {
-  color: var(--by-text);
+.by-active-artist-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.by-active-artist-link:hover {
   transform: translateY(-1px);
 }
 
-.by-az-btn.active {
-  background: var(--by-yellow);
-  color: #0e101c;
-}
-
-.by-az-btn:disabled {
-  opacity: 0.28;
-  cursor: default;
-}
-
-.by-artist-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.65rem;
-}
-
-.by-artist-grid.is-hidden {
-  display: none;
-}
-
-.by-artist-card {
-  width: 108px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 0.35rem;
-  border-radius: 14px;
+.by-active-artist-link:hover .by-active-artist-link.is-all-artists .by-active-avatar {
+  width: 76px;
+  height: 76px;
+  border: none;
+  border-radius: 0;
   background: transparent;
-  border: 2px solid transparent;
-  color: var(--by-muted);
-  cursor: pointer;
-  font-family: inherit;
-  text-align: center;
-  transition: transform 0.18s ease, color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  object-fit: contain;
 }
 
-.by-artist-card:hover {
-  color: var(--by-text);
-  transform: translateY(-2px);
-}
-
-.by-artist-card.active {
-  background: rgba(255, 229, 0, 0.12);
-  border-color: var(--by-yellow);
+.by-active-title {
   color: var(--by-yellow);
 }
 
-.by-artist-card-avatar {
-  width: 84px;
-  height: 84px;
-  border-radius: 14px;
+.by-active-artist-link.is-static {
+  cursor: default;
+}
+
+.by-active-artist-link.is-static:hover {
+  transform: none;
+}
+
+.by-active-artist-link.is-static:hover .by-active-artist-link.is-all-artists .by-active-avatar {
+  width: 76px;
+  height: 76px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  object-fit: contain;
+}
+
+.by-active-title {
+  color: var(--by-text);
+}
+
+.by-active-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
   object-fit: cover;
   border: 3px solid #000000;
+  box-shadow: none;
   background: #141829;
-  display: block;
 }
 
-.by-artist-card-name {
+.by-active-artist-link.is-all-artists .by-active-avatar {
+  width: 76px;
+  height: 76px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  object-fit: contain;
+}
+
+.by-active-title {
+  font-family: 'Russo One', 'Urbanist', sans-serif;
+  font-size: 2.15rem;
+  letter-spacing: 0.02em;
+  color: var(--by-text);
+  line-height: 1.1;
+  transition: color 0.18s ease;
+}
+
+.by-stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.by-volume-tabs {
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0 0.3rem;
+  border-radius: 12px;
+  border: 2px solid #000000;
+  box-shadow: none;
+}
+
+.by-volume-tab {
+  height: 30px;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--by-muted);
+  font-family: inherit;
   font-size: 0.82rem;
   font-weight: 800;
-  line-height: 1.2;
-  word-break: break-word;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
-.by-artist-card.is-filtered-out {
-  display: none;
+.by-volume-tab:hover {
+  color: var(--by-text);
 }
 
+.by-volume-tab.active {
+  background: var(--by-blue);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* Search Wrap & Bubble */
 .by-artist-search-wrap {
   position: relative;
   flex: 0 0 auto;
-  display: flex;
+  height: 42px;
+  display: inline-flex;
   align-items: center;
   background: rgba(255, 255, 255, 0.06);
   border: 2px solid #000000;
-  border-radius: 14px;
-  padding: 0.25rem;
+  border-radius: 12px;
+  padding: 0 0.3rem;
   box-shadow: none;
-  transition: width 0.25s ease, padding 0.25s ease;
+}
+
+.by-artist-search-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--by-yellow);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.by-artist-search-btn:hover {
+  transform: scale(1.08);
+}
+
+.by-artist-search-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.by-artist-search-input {
+  width: 0;
+  opacity: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--by-text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0;
+  transition: width 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
+}
+
+.by-artist-search-wrap.open .by-artist-search-input {
+  width: 145px;
+  opacity: 1;
+  padding: 0 0.55rem 0 0.2rem;
+}
+
+.by-artist-search-input::placeholder {
+  color: var(--by-muted);
 }
 
 .by-search-dropdown {
@@ -237,185 +317,46 @@ body.booyah-modal-open {
   font-weight: 700;
 }
 
-.by-artist-search-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
+/* A-Z Trigger Button next to Search */
+.by-az-trigger-btn {
+  height: 42px;
+  padding: 0 0.85rem;
+  border-radius: 12px;
+  border: 2px solid #000000;
+  background: rgba(255, 255, 255, 0.06);
   color: var(--by-yellow);
+  font-family: 'Russo One', 'Urbanist', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  transition: transform 0.2s ease, color 0.2s ease;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
-.by-artist-search-btn:hover {
-  transform: scale(1.08);
+.by-az-trigger-btn:hover {
+  background: var(--by-yellow);
+  color: #0e101c;
 }
 
-.by-artist-search-btn svg {
-  width: 16px;
-  height: 16px;
-  display: block;
-}
-
-.by-artist-search-input {
-  width: 0;
-  opacity: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--by-text);
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  padding: 0;
-  transition: width 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
-}
-
-.by-artist-search-wrap.open .by-artist-search-input {
-  width: 145px;
-  opacity: 1;
-  padding: 0 0.55rem 0 0.2rem;
-}
-
-.by-artist-search-input::placeholder {
-  color: var(--by-muted);
-}
-
-/* -------------------------------------------------------------
-   2. ACTIVE ARTIST HEADER & CONTROLS
-   ------------------------------------------------------------- */
-.by-stage-header {
-  position: relative;
-  z-index: 30;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  border-radius: 18px;
-  background: var(--by-surface);
-  border: 3px solid #000000;
-  box-shadow: none;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  margin-bottom: 1.5rem;
-}
-
-.by-active-artist-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.9rem;
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.by-active-artist-link:hover {
-  transform: translateY(-1px);
-}
-
-.by-active-artist-link:hover .by-active-title {
-  color: var(--by-yellow);
-}
-
-.by-active-artist-link:hover .by-active-avatar {
-  border-color: #000000;
-  box-shadow: none;
-}
-
-.by-active-artist-link.is-static {
-  cursor: default;
-}
-
-.by-active-artist-link.is-static:hover {
-  transform: none;
-}
-
-.by-active-artist-link.is-static:hover .by-active-title {
-  color: var(--by-text);
-}
-
-.by-active-avatar {
-  width: 58px;
-  height: 58px;
-  border-radius: 12px;
-  object-fit: cover;
-  border: 3px solid #000000;
-  box-shadow: none;
-}
-
-.by-active-title {
-  font-family: 'Russo One', 'Urbanist', sans-serif;
-  font-size: 2.15rem;
-  letter-spacing: 0.02em;
-  color: var(--by-text);
-  line-height: 1.1;
-  transition: color 0.2s ease;
-}
-
-.by-stage-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.by-volume-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: rgba(255, 255, 255, 0.06);
-  padding: 0.25rem;
-  border-radius: 14px;
-  border: 2px solid #000000;
-  box-shadow: none;
-}
-
-.by-volume-tab {
-  padding: 0.35rem 0.85rem;
-  border-radius: 999px;
-  border: none;
-  background: transparent;
-  color: var(--by-muted);
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.by-volume-tab:hover {
-  color: var(--by-text);
-}
-
-.by-volume-tab.active {
-  background: var(--by-blue);
-  color: #ffffff;
-  box-shadow: none;
-}
-
+/* View Toggle */
 .by-view-toggle {
+  height: 42px;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   background: rgba(255, 255, 255, 0.06);
-  padding: 0.25rem;
-  border-radius: 14px;
+  padding: 0 0.3rem;
+  border-radius: 12px;
   border: 2px solid #000000;
   box-shadow: none;
 }
 
 .by-view-btn {
-  width: 34px;
+  width: 32px;
   height: 32px;
-  border-radius: 999px;
+  border-radius: 8px;
   border: none;
   background: transparent;
   color: var(--by-muted);
@@ -423,7 +364,7 @@ body.booyah-modal-open {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
 .by-view-btn svg {
@@ -442,7 +383,7 @@ body.booyah-modal-open {
 }
 
 /* -------------------------------------------------------------
-   3. 3D COVERFLOW CAROUSEL STAGE
+   2. CAROUSEL STAGE (GPU-FAST 60FPS, 7 CARDS VISIBLE)
    ------------------------------------------------------------- */
 .by-carousel-stage-wrap {
   position: relative;
@@ -466,7 +407,6 @@ body.booyah-modal-open {
   position: relative;
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
   pointer-events: none;
 }
 
@@ -483,31 +423,27 @@ body.booyah-modal-open {
   outline: none !important;
   background: transparent !important;
   box-shadow: none !important;
-  /* Side cards: dimmed + faint glow. (PERFORMANCE SWITCH: if it is still choppy on
-     a weak device, delete the drop-shadow(...) part of this line.) */
-  filter: brightness(0.88) drop-shadow(0 0 12px rgba(255, 229, 0, 0.32));
-  /* Only transform + opacity animate (GPU compositor). Filter is NOT transitioned. */
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.3s ease;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.18s ease;
   will-change: transform;
 }
 
-.by-slide.is-center {
-  border: none !important;
-  box-shadow: none !important;
-  filter: drop-shadow(0 0 18px rgba(255, 229, 0, 0.65)) drop-shadow(0 16px 32px rgba(0, 0, 0, 0.55));
-}
-
-.by-slide.is-center:hover {
-  box-shadow: none !important;
-  filter: drop-shadow(0 0 24px rgba(255, 229, 0, 0.85)) drop-shadow(0 20px 36px rgba(0, 0, 0, 0.65));
-}
-
 .by-slide img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
+}
+
+/* Slight glow ONLY on mouse hover */
+@media (hover: hover) and (pointer: fine) {
+  .by-slide:hover img {
+    filter: drop-shadow(0 0 14px rgba(255, 229, 0, 0.5));
+  }
 }
 
 .by-card-shield {
@@ -517,42 +453,17 @@ body.booyah-modal-open {
   background: transparent;
 }
 
-.by-zoom-hint {
-  position: absolute;
-  bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%) translateY(8px);
-  background: rgba(14, 16, 28, 0.88);
-  color: var(--by-yellow);
-  border: 1px solid rgba(255, 229, 0, 0.4);
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  z-index: 4;
-  white-space: nowrap;
-}
-
-.by-slide.is-center:hover .by-zoom-hint {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
 /* Carousel Arrows */
 .by-nav-arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 20;
+  z-index: 40;
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 229, 0, 0.65);
-  background: rgba(14, 16, 28, 0.85);
+  border: none;
+  background: rgba(14, 16, 28, 0.92);
   color: var(--by-text);
   font-size: 1.35rem;
   font-weight: 900;
@@ -560,15 +471,12 @@ body.booyah-modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+  transition: background 0.18s ease, transform 0.18s ease, color 0.18s ease;
 }
 
 .by-nav-arrow:hover {
   background: var(--by-yellow);
   color: #0e101c;
-  border-color: var(--by-yellow);
   transform: translateY(-50%) scale(1.08);
 }
 
@@ -576,7 +484,7 @@ body.booyah-modal-open {
 .by-nav-next { right: 0.75rem; }
 
 /* -------------------------------------------------------------
-   4. FOOTER BAR: COUNTER & THUMBNAIL STRIP
+   3. THUMBNAIL STRIP
    ------------------------------------------------------------- */
 .by-carousel-footer {
   display: flex;
@@ -586,25 +494,8 @@ body.booyah-modal-open {
   margin-top: 1.5rem;
 }
 
-.by-counter-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.95rem;
-  border-radius: 999px;
-  background: var(--by-surface);
-  border: 1px solid var(--by-border);
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--by-text);
-}
-
-.by-counter-badge span.by-counter-num {
-  color: var(--by-yellow);
-}
-
 .by-thumb-strip {
-  position: relative; /* needed so thumb.offsetLeft is measured from the strip */
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -633,8 +524,8 @@ body.booyah-modal-open {
   border: none;
   opacity: 0.48;
   cursor: pointer;
-  background: transparent;
-  transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  background: rgba(255, 255, 255, 0.06);
+  transition: opacity 0.18s ease, transform 0.18s ease;
   padding: 0;
 }
 
@@ -657,7 +548,7 @@ body.booyah-modal-open {
 }
 
 /* -------------------------------------------------------------
-   5. OPTIONAL COMPACT GRID VIEW
+   4. GRID VIEW
    ------------------------------------------------------------- */
 .by-grid-view {
   display: none;
@@ -681,13 +572,14 @@ body.booyah-modal-open {
   border: none !important;
   box-shadow: none !important;
   cursor: pointer;
-  filter: none;
-  transition: transform 0.22s ease, filter 0.22s ease;
+  transition: transform 0.2s ease;
 }
 
-.by-grid-card:hover {
-  transform: translateY(-5px) scale(1.03);
-  filter: drop-shadow(0 0 18px rgba(255, 229, 0, 0.75));
+@media (hover: hover) and (pointer: fine) {
+  .by-grid-card:hover {
+    transform: translateY(-5px) scale(1.03);
+    filter: drop-shadow(0 0 14px rgba(255, 229, 0, 0.5));
+  }
 }
 
 .by-grid-card img {
@@ -698,25 +590,200 @@ body.booyah-modal-open {
 }
 
 /* -------------------------------------------------------------
-   6. ZOOMED LIGHTBOX INSPECTOR (APPENDED TO BODY)
+   5. A-Z ARTISTS POPUP WINDOW (APPENDED TO BODY)
+   ------------------------------------------------------------- */
+.by-az-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  background: rgba(6, 8, 16, 0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.by-az-modal.open {
+  display: flex;
+}
+
+.by-az-window {
+  width: min(760px, 96vw);
+  max-height: 85vh;
+  background: var(--by-surface-strong);
+  border: 3px solid #000000;
+  border-radius: 20px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  color: var(--by-text);
+  font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.by-az-window-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.by-az-window-title {
+  font-family: 'Russo One', 'Urbanist', sans-serif;
+  font-size: 1.35rem;
+  color: var(--by-yellow);
+}
+
+.by-az-close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #000000;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.by-az-close-btn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.by-az-close-btn:hover {
+  background: var(--by-yellow);
+  color: #0e101c;
+}
+
+.by-az-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.by-az-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  border: 2px solid #000000;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--by-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.by-az-btn[data-letter="ALL"] {
+  width: auto;
+  padding: 0 0.75rem;
+}
+
+.by-az-btn:hover:not(:disabled) {
+  color: var(--by-text);
+  transform: translateY(-1px);
+}
+
+.by-az-btn.active {
+  background: var(--by-yellow);
+  color: #0e101c;
+}
+
+.by-az-btn:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.by-artist-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+
+.by-artist-card {
+  width: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.35rem;
+  border-radius: 14px;
+  background: transparent;
+  border: 2px solid transparent;
+  color: var(--by-muted);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  transition: transform 0.18s ease, color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.by-artist-card:hover {
+  color: var(--by-text);
+  transform: translateY(-2px);
+}
+
+.by-artist-card.active {
+  background: rgba(255, 229, 0, 0.12);
+  border-color: var(--by-yellow);
+  color: var(--by-yellow);
+}
+
+.by-artist-card-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 3px solid #000000;
+  background: #141829;
+  display: block;
+}
+
+.by-artist-card-name {
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.2;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.by-artist-card.is-filtered-out {
+  display: none;
+}
+
+/* -------------------------------------------------------------
+   6. ZOOMED LIGHTBOX INSPECTOR (BIGGER, NO 3D TILT, NO GLOW)
    ------------------------------------------------------------- */
 .booyah-inspector-modal {
   position: fixed;
   inset: 0;
   z-index: 99999;
-  background: rgba(6, 8, 16, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  display: flex;
+  background: rgba(6, 8, 16, 0.94);
+  display: none;
   align-items: center;
   justify-content: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease;
-  padding: 1.5rem;
+  transition: opacity 0.2s ease;
+  padding: 1.25rem;
 }
 
 .booyah-inspector-modal.open {
+  display: flex;
   opacity: 1;
   pointer-events: auto;
 }
@@ -728,22 +795,28 @@ body.booyah-modal-open {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(14, 16, 28, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(14, 16, 28, 0.92);
   color: #ffffff;
-  font-size: 1.75rem;
-  line-height: 1;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
   z-index: 999999;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.inspector-close-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
 }
 
 .inspector-close-btn:hover {
   background: var(--by-yellow);
   color: #0e101c;
+  border-color: var(--by-yellow);
 }
 
 .inspector-stage {
@@ -757,9 +830,10 @@ body.booyah-modal-open {
 
 .inspector-card-container {
   position: relative;
-  width: min(380px, 76vw);
+  height: min(86vh, 880px);
+  width: auto;
+  max-width: 82vw;
   aspect-ratio: 63 / 88;
-  perspective: 1100px;
 }
 
 .inspector-card-inner {
@@ -768,8 +842,6 @@ body.booyah-modal-open {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  filter: drop-shadow(0 0 24px rgba(255, 229, 0, 0.6)) drop-shadow(0 24px 50px rgba(0, 0, 0, 0.8));
-  transition: transform 0.12s ease-out;
 }
 
 .inspector-card-inner img {
@@ -793,7 +865,7 @@ body.booyah-modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
   flex-shrink: 0;
 }
 
@@ -804,7 +876,7 @@ body.booyah-modal-open {
 }
 
 /* -------------------------------------------------------------
-   7. RESPONSIVE
+   7. RESPONSIVE (MOBILE)
    ------------------------------------------------------------- */
 @media (max-width: 720px) {
   .by-carousel-viewport {
@@ -838,12 +910,27 @@ body.booyah-modal-open {
     height: 48px;
   }
 
-  .by-active-title {
+  .by-active-artist-link.is-all-artists .by-active-avatar {
+  width: 76px;
+  height: 76px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  object-fit: contain;
+}
+
+.by-active-title {
     font-size: 1.75rem;
   }
 
   .inspector-stage {
     gap: 0.5rem;
+  }
+
+  .inspector-card-container {
+    width: min(440px, 78vw);
+    height: auto;
+    max-height: 82vh;
   }
 
   .inspector-nav-btn {
@@ -853,12 +940,11 @@ body.booyah-modal-open {
   }
 }
 
-/* Respect "reduce motion" system settings */
 @media (prefers-reduced-motion: reduce) {
   .by-slide,
+  .by-slide img,
   .by-thumb,
-  .by-grid-card,
-  .inspector-card-inner {
+  .by-grid-card {
     transition: none !important;
   }
 }
