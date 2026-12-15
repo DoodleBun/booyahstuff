@@ -1,6 +1,7 @@
 (function () {
   var CARD_BASE = "https://raw.githubusercontent.com/DoodleBun/wafrcardbooyahtcgpreview/main/";
   var ICON_BASE = "https://raw.githubusercontent.com/DoodleBun/booyahstuff/main/";
+  var ALL_ARTISTS_ICON = "NikkiYay.png";
 
   var ARTISTS = [
     { name: "Aperture Plushies", icon: "Aperture.jpg", profileUrl: "https://booyahtcg.com/#apertureplushies", volumes: [{ id: "ap", label: "Volume 1", n: 18 }] },
@@ -34,27 +35,24 @@
     { name: "Zenelionn",         icon: "ze.jpg",       profileUrl: "https://booyahtcg.com/#zenelionn",        volumes: [{ id: "ze", label: "Volume 1", n: 10 }] }
   ];
 
-
+  // 3 on each side + center = 7 cards visible on screen
   var VISIBLE_RADIUS = 3;
-
   var WINDOW_RADIUS = 5;
-
   var PERSPECTIVE = 1400;
   var Z_STEP = 95;
-  var spacingCache = 0;      // 0 = needs recalculation
+  var spacingCache = 0;
 
   var state = {
-    artistIdx: 0,
+    artistIdx: -1,
     volumeIdx: 0,
     slideIdx: 0,
-    viewMode: "carousel", // "carousel" | "grid"
+    viewMode: "carousel",
     azFilter: "ALL",
-    searchQuery: "",
     justSwiped: false,
     cards: []
   };
 
-  var slideMap = {};          // card index -> slide element (only the windowed ones)
+  var slideMap = {};
   var thumbEls = [];
   var activeThumbIdx = -1;
   var thumbObserver = null;
@@ -114,15 +112,18 @@
     var root = document.getElementById("booyahCarouselRoot");
     if (!root) return;
 
-    // Escape Carrd transformed ancestors for the lightbox modal
-    var modal = document.getElementById("booyahInspectorModal");
-    if (modal && modal.parentNode !== document.body) {
-      document.body.appendChild(modal);
-    }
+    // Escape Carrd transformed ancestors for both modals
+    ["booyahInspectorModal", "byAzModal"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.parentNode !== document.body) {
+        document.body.appendChild(el);
+      }
+    });
 
     renderAzBar();
-    renderArtistStrip();
+    renderArtistGrid();
     applyArtistFilters();
+    bindAzModal();
     bindArtistSearch();
     bindViewToggle();
     bindCarouselArrows();
@@ -132,6 +133,46 @@
     bindSwipeAndDrag();
     bindInspectorEvents();
     selectArtist(-1);
+  }
+
+  /* -------------------------------------------------------------
+     A-Z POPUP WINDOW
+     ------------------------------------------------------------- */
+  function openAzModal() {
+    var azModal = document.getElementById("byAzModal");
+    if (!azModal) return;
+    if (azModal.parentNode !== document.body) {
+      document.body.appendChild(azModal);
+    }
+    azModal.classList.add("open");
+    document.documentElement.classList.add("booyah-modal-open");
+    document.body.classList.add("booyah-modal-open");
+  }
+
+  function closeAzModal() {
+    var azModal = document.getElementById("byAzModal");
+    if (!azModal) return;
+    azModal.classList.remove("open");
+    document.documentElement.classList.remove("booyah-modal-open");
+    document.body.classList.remove("booyah-modal-open");
+  }
+
+  function bindAzModal() {
+    var trigger = document.getElementById("byAzTriggerBtn");
+    var azModal = document.getElementById("byAzModal");
+    var closeBtn = document.getElementById("byAzCloseBtn");
+
+    if (trigger) {
+      trigger.addEventListener("click", openAzModal);
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closeAzModal);
+    }
+    if (azModal) {
+      azModal.addEventListener("click", function (e) {
+        if (e.target === azModal) closeAzModal();
+      });
+    }
   }
 
   function renderAzBar() {
@@ -170,6 +211,7 @@
       updateAzButtons();
       applyArtistFilters();
       selectArtist(-1);
+      closeAzModal();
     });
     bar.appendChild(allBtn);
   }
@@ -180,7 +222,7 @@
     });
   }
 
-  function renderArtistStrip() {
+  function renderArtistGrid() {
     var grid = document.getElementById("byArtistGrid");
     if (!grid) return;
     grid.innerHTML = "";
@@ -197,8 +239,18 @@
 
       btn.addEventListener("click", function () {
         selectArtist(idx);
+        closeAzModal();
       });
       grid.appendChild(btn);
+    });
+  }
+
+  function applyArtistFilters() {
+    var letter = state.azFilter;
+    document.querySelectorAll(".by-artist-card").forEach(function (card) {
+      var name = card.getAttribute("data-artist-name") || "";
+      var matchesAz = letter === "ALL" || name.charAt(0).toUpperCase() === letter;
+      card.classList.toggle("is-filtered-out", !matchesAz);
     });
   }
 
@@ -217,6 +269,9 @@
     renderStageHeader();
   }
 
+  /* -------------------------------------------------------------
+     SEARCH BUBBLE
+     ------------------------------------------------------------- */
   function bindArtistSearch() {
     var wrap = document.getElementById("byArtistSearchWrap");
     var btn = document.getElementById("byArtistSearchBtn");
@@ -288,49 +343,26 @@
     });
   }
 
-  function applyArtistFilters() {
-    var grid = document.getElementById("byArtistGrid");
-    var letter = state.azFilter;
-
-    if (grid) {
-      grid.classList.toggle("is-hidden", letter === "ALL");
-    }
-
-    document.querySelectorAll(".by-artist-card").forEach(function (card) {
-      var name = card.getAttribute("data-artist-name") || "";
-      var matchesAz = letter === "ALL" || name.charAt(0).toUpperCase() === letter;
-      card.classList.toggle("is-filtered-out", !matchesAz);
-    });
-  }
-
-  function updateHeaderArtist(artist) {
-    if (!artist) return;
+  /* -------------------------------------------------------------
+     STAGE HEADER ("All Artists" + NikkiYay.png when ALL is active)
+     ------------------------------------------------------------- */
+  function renderStageHeader() {
     var avatar = document.getElementById("byActiveAvatar");
     var title = document.getElementById("byActiveTitle");
     var profileLink = document.getElementById("byProfileLink");
-
-    // Only touch the DOM when something actually changed
-    if (avatar) {
-      var src = ICON_BASE + artist.icon;
-      if (avatar.getAttribute("src") !== src) avatar.src = src;
-      if (avatar.alt !== artist.name) avatar.alt = artist.name;
-    }
-    if (title && title.textContent !== artist.name) title.textContent = artist.name;
-    if (profileLink) {
-      var href = artist.profileUrl || "#";
-      if (profileLink.getAttribute("href") !== href) profileLink.setAttribute("href", href);
-      profileLink.target = "_blank";
-      profileLink.rel = "noopener noreferrer";
-      profileLink.classList.remove("is-static");
-    }
-  }
-
-  function renderStageHeader() {
     var volumeTabs = document.getElementById("byVolumeTabs");
 
     if (state.artistIdx === -1) {
-      var activeCard = state.cards[state.slideIdx];
-      updateHeaderArtist(activeCard ? activeCard.artist : ARTISTS[0]);
+      if (avatar) {
+        avatar.src = ICON_BASE + ALL_ARTISTS_ICON;
+        avatar.alt = "All Artists";
+      }
+      if (title) title.textContent = "All Artists";
+      if (profileLink) {
+        profileLink.removeAttribute("href");
+        profileLink.removeAttribute("target");
+        profileLink.classList.add("is-static");
+      }
       if (volumeTabs) {
         volumeTabs.innerHTML = "";
         volumeTabs.style.display = "none";
@@ -339,7 +371,17 @@
     }
 
     var artist = ARTISTS[state.artistIdx];
-    updateHeaderArtist(artist);
+    if (avatar) {
+      avatar.src = ICON_BASE + artist.icon;
+      avatar.alt = artist.name;
+    }
+    if (title) title.textContent = artist.name;
+    if (profileLink) {
+      profileLink.setAttribute("href", artist.profileUrl || "#");
+      profileLink.target = "_blank";
+      profileLink.rel = "noopener noreferrer";
+      profileLink.classList.remove("is-static");
+    }
 
     if (volumeTabs) {
       volumeTabs.innerHTML = "";
@@ -364,6 +406,9 @@
     }
   }
 
+  /* -------------------------------------------------------------
+     CAROUSEL DECK (WINDOWED + 60FPS GPU TRANSFORMS)
+     ------------------------------------------------------------- */
   function renderDeck() {
     buildCardsForSelection();
     clearSlides();
@@ -394,7 +439,6 @@
     var img = makeImg(card.url, card.alt);
     slide.appendChild(img);
     slide.appendChild(shield);
-
 
     slide._ready = false;
     var markReady = function () {
@@ -441,12 +485,12 @@
       slide.style.opacity = "0";
       slide.style.pointerEvents = "none";
       slide.style.zIndex = "0";
-      slide.style.transform = "translate(-50%, -50%) translateX(" + (offset * spacing) + "px) scale(0.5)";
+      slide.style.transform = "translate3d(" + (offset * spacing) + "px, 0, -400px) translate(-50%, -50%) scale(0.5)";
       return;
     }
 
-    var tx = offset * spacing;
-    var tz = -abs * 95;
+    var tx = Math.round(offset * spacing);
+    var tz = -abs * Z_STEP;
     var rotY = offset === 0 ? 0 : (offset > 0 ? -16 : 16);
     var scale = offset === 0 ? 1 : Math.max(0.56, 1 - abs * 0.11);
 
@@ -454,16 +498,15 @@
     slide.style.opacity = slide._ready ? "1" : "0";
     slide.style.pointerEvents = slide._ready ? "auto" : "none";
     slide.style.transform =
-      "translate(-50%, -50%) translateX(" + tx + "px) translateZ(" + tz + "px) rotateY(" + rotY + "deg) scale(" + scale + ")";
+      "translate3d(" + tx + "px, 0, " + tz + "px) translate(-50%, -50%) rotateY(" + rotY + "deg) scale(" + scale + ")";
   }
-
 
   function getSpacing(track) {
     if (spacingCache) return spacingCache;
     var mobile = window.innerWidth <= 720;
     var ideal = mobile ? 135 : 235;
     var vw = track.clientWidth;
-    if (!vw) return ideal; // hidden (grid view): don't cache
+    if (!vw) return ideal;
     var cardW = mobile ? 220 : 420;
     var outerScale = Math.max(0.56, 1 - VISIBLE_RADIUS * 0.11);
     var outerHalf = (cardW * outerScale * Math.cos(16 * Math.PI / 180)) / 2;
@@ -482,13 +525,11 @@
     var spacing = getSpacing(track);
     var cur = state.slideIdx;
 
-    // Which card indexes should exist right now
     var needed = {};
     for (var d = -WINDOW_RADIUS; d <= WINDOW_RADIUS; d++) {
       needed[((cur + d) % total + total) % total] = true;
     }
 
-    // Drop slides that left the window (frees their images)
     Object.keys(slideMap).forEach(function (key) {
       if (!needed[key]) {
         var old = slideMap[key];
@@ -497,7 +538,6 @@
       }
     });
 
-    // Create missing slides and position all of them
     Object.keys(needed).forEach(function (key) {
       var idx = parseInt(key, 10);
       var slide = slideMap[idx];
@@ -508,10 +548,6 @@
       }
       positionSlide(slide, idx, cur, total, spacing);
     });
-
-    if (state.artistIdx === -1 && state.cards[cur]) {
-      updateHeaderArtist(state.cards[cur].artist);
-    }
 
     if (activeThumbIdx !== cur) {
       if (thumbEls[activeThumbIdx]) thumbEls[activeThumbIdx].classList.remove("active");
@@ -524,7 +560,6 @@
     }
   }
 
-  // Batch several navigation calls into a single update per frame
   function queueUpdate() {
     if (updateQueued) return;
     updateQueued = true;
@@ -534,13 +569,14 @@
   function goToSlide(idx) {
     var total = state.cards.length;
     if (total === 0) return;
-    if (idx < 0) idx = total - 1;
-    if (idx >= total) idx = 0;
+    idx = ((idx % total) + total) % total;
     state.slideIdx = idx;
     queueUpdate();
   }
 
-
+  /* -------------------------------------------------------------
+     THUMBNAIL STRIP
+     ------------------------------------------------------------- */
   function renderThumbStrip() {
     var strip = document.getElementById("byThumbStrip");
     if (!strip) return;
@@ -603,15 +639,13 @@
 
   function centerThumb(thumb) {
     var strip = document.getElementById("byThumbStrip");
-    if (!strip || !thumb || !strip.offsetParent) return; // hidden (grid view)
-    var left = Math.max(0, thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2);
-    if (strip.scrollTo) {
-      strip.scrollTo({ left: left, behavior: "smooth" });
-    } else {
-      strip.scrollLeft = left;
-    }
+    if (!strip || !thumb || !strip.offsetParent) return;
+    strip.scrollLeft = Math.max(0, thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2);
   }
 
+  /* -------------------------------------------------------------
+     GRID VIEW
+     ------------------------------------------------------------- */
   function renderGridView() {
     var grid = document.getElementById("byGridView");
     if (!grid) return;
@@ -689,10 +723,10 @@
         if (gridView) gridView.classList.toggle("active", mode === "grid");
 
         if (mode === "grid") {
-          clearSlides(); // free the carousel images while the grid is showing
+          clearSlides();
           if (gridDirty) renderGridView();
         } else {
-          activeThumbIdx = -1; // force re-highlight and re-center
+          activeThumbIdx = -1;
           spacingCache = 0;
           updateCarouselPositions();
         }
@@ -712,34 +746,91 @@
     }, { passive: true });
   }
 
+  /* -------------------------------------------------------------
+     MOBILE FREE-SCROLL SWIPE + MOUSE DRAG + WHEEL
+     ------------------------------------------------------------- */
   function bindSwipeAndDrag() {
     var viewport = document.getElementById("byCarouselViewport");
     if (!viewport) return;
 
     var startX = 0;
+    var startY = 0;
+    var lastX = 0;
+    var lastTime = 0;
+    var velocity = 0;
+    var startSlideIdx = 0;
     var tracking = false;
+    var isHorizontalSwipe = false;
 
     viewport.addEventListener("touchstart", function (e) {
       if (e.touches.length === 1) {
         startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        lastX = startX;
+        lastTime = Date.now();
+        velocity = 0;
+        startSlideIdx = state.slideIdx;
         tracking = true;
+        isHorizontalSwipe = false;
       }
     }, { passive: true });
 
-    viewport.addEventListener("touchend", function (e) {
+    viewport.addEventListener("touchmove", function (e) {
+      if (!tracking || e.touches.length !== 1) return;
+      var curX = e.touches[0].clientX;
+      var curY = e.touches[0].clientY;
+      var dx = curX - startX;
+      var dy = curY - startY;
+
+      if (!isHorizontalSwipe && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        isHorizontalSwipe = true;
+      }
+      if (!isHorizontalSwipe) return;
+
+      e.preventDefault();
+      state.justSwiped = true;
+
+      var now = Date.now();
+      var dt = Math.max(1, now - lastTime);
+      velocity = (curX - lastX) / dt; // px per ms
+      lastX = curX;
+      lastTime = now;
+
+      // Scrub freely across multiple cards as finger moves
+      var steps = Math.round(-dx / 65);
+      var target = startSlideIdx + steps;
+      var total = state.cards.length;
+      if (total > 0) {
+        var wrapped = ((target % total) + total) % total;
+        if (wrapped !== state.slideIdx) {
+          goToSlide(wrapped);
+        }
+      }
+    }, { passive: false });
+
+    viewport.addEventListener("touchend", function () {
       if (!tracking) return;
       tracking = false;
-      var endX = e.changedTouches[0].clientX;
-      var dx = endX - startX;
-      if (Math.abs(dx) > 30) {
-        state.justSwiped = true;
-        goToSlide(dx < 0 ? state.slideIdx + 1 : state.slideIdx - 1);
+
+      if (isHorizontalSwipe) {
+        // Momentum flick: fast swipe glides extra cards
+        var extra = 0;
+        if (Math.abs(velocity) > 0.35) {
+          extra = Math.round(-velocity * 4);
+          if (extra > 5) extra = 5;
+          if (extra < -5) extra = -5;
+        }
+        if (extra !== 0) {
+          goToSlide(state.slideIdx + extra);
+        }
         setTimeout(function () { state.justSwiped = false; }, 180);
       }
     }, { passive: true });
 
     viewport.addEventListener("touchcancel", function () {
       tracking = false;
+      isHorizontalSwipe = false;
+      setTimeout(function () { state.justSwiped = false; }, 180);
     }, { passive: true });
 
     var mouseDown = false;
@@ -756,12 +847,12 @@
       var dx = e.clientX - mouseStartX;
       if (Math.abs(dx) > 35) {
         state.justSwiped = true;
-        goToSlide(dx < 0 ? state.slideIdx + 1 : state.slideIdx - 1);
+        var steps = Math.max(1, Math.round(Math.abs(dx) / 140));
+        goToSlide(dx < 0 ? state.slideIdx + steps : state.slideIdx - steps);
         setTimeout(function () { state.justSwiped = false; }, 180);
       }
     });
 
-    // Slightly longer lock so trackpad inertia doesn't machine-gun through cards
     var wheelLocked = false;
     viewport.addEventListener("wheel", function (e) {
       var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -770,10 +861,13 @@
       if (wheelLocked) return;
       wheelLocked = true;
       goToSlide(delta > 0 ? state.slideIdx + 1 : state.slideIdx - 1);
-      setTimeout(function () { wheelLocked = false; }, 140);
+      setTimeout(function () { wheelLocked = false; }, 90);
     }, { passive: false });
   }
 
+  /* -------------------------------------------------------------
+     ZOOMED LIGHTBOX INSPECTOR (NO 3D TILT)
+     ------------------------------------------------------------- */
   function openCardInspector(idx) {
     var modal = document.getElementById("booyahInspectorModal");
     var img = document.getElementById("booyahInspectorImg");
@@ -801,7 +895,6 @@
       m.style.pointerEvents = "none";
       m.style.display = "none";
     });
-    // Release the large zoomed image
     var img = document.getElementById("booyahInspectorImg");
     if (img) img.removeAttribute("src");
     document.documentElement.classList.remove("booyah-modal-open");
@@ -812,7 +905,6 @@
     }
   }
 
-  // Makes inline onclick="closeCardInspector()" attributes elsewhere on the page work
   window.closeCardInspector = closeCardInspector;
 
   function stepInspector(delta, e) {
@@ -820,13 +912,10 @@
     if (state.cards.length === 0) return;
     inspectorIdx = (inspectorIdx + delta + state.cards.length) % state.cards.length;
     var img = document.getElementById("booyahInspectorImg");
-    var inner = document.getElementById("booyahInspectorInner");
     if (img) {
       img.src = state.cards[inspectorIdx].url;
       img.alt = state.cards[inspectorIdx].alt;
     }
-    if (inner) inner.style.transform = "";
-    // Don't animate the carousel behind the open lightbox; it syncs when closing
     state.slideIdx = inspectorIdx;
     carouselSyncPending = true;
   }
@@ -835,10 +924,7 @@
     var modal = document.getElementById("booyahInspectorModal");
     var prevBtn = document.getElementById("byInspectorPrev");
     var nextBtn = document.getElementById("byInspectorNext");
-    var container = document.querySelector(".inspector-card-container");
-    var inner = document.getElementById("booyahInspectorInner");
 
-    // Close on X button or backdrop click (capture phase so other scripts can't block it)
     document.addEventListener("click", function (e) {
       var open = document.querySelector(".booyah-inspector-modal.open");
       if (!open) return;
@@ -852,38 +938,13 @@
     if (prevBtn) prevBtn.addEventListener("click", function (e) { stepInspector(-1, e); });
     if (nextBtn) nextBtn.addEventListener("click", function (e) { stepInspector(1, e); });
 
-    if (container && inner) {
-      // 3D tilt: bounds are cached and writes are limited to once per frame
-      var tiltRect = null;
-      var tiltRaf = 0;
-      var tiltX = 0;
-      var tiltY = 0;
-
-      container.addEventListener("mouseenter", function () {
-        tiltRect = container.getBoundingClientRect();
-      });
-      container.addEventListener("mousemove", function (e) {
-        if (!tiltRect) tiltRect = container.getBoundingClientRect();
-        tiltX = e.clientX;
-        tiltY = e.clientY;
-        if (tiltRaf) return;
-        tiltRaf = requestAnimationFrame(function () {
-          tiltRaf = 0;
-          if (!tiltRect) return;
-          var x = tiltX - tiltRect.left;
-          var y = tiltY - tiltRect.top;
-          var rx = ((y - tiltRect.height / 2) / (tiltRect.height / 2)) * -12;
-          var ry = ((x - tiltRect.width / 2) / (tiltRect.width / 2)) * 12;
-          inner.style.transform = "perspective(1000px) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) scale(1.02)";
-        });
-      });
-      container.addEventListener("mouseleave", function () {
-        tiltRect = null;
-        inner.style.transform = "";
-      });
-    }
-
     document.addEventListener("keydown", function (e) {
+      var azModal = document.getElementById("byAzModal");
+      if (azModal && azModal.classList.contains("open")) {
+        if (e.key === "Escape") closeAzModal();
+        return;
+      }
+
       var isModalOpen = modal && modal.classList.contains("open");
       if (isModalOpen) {
         if (e.key === "ArrowLeft") stepInspector(-1);
@@ -891,10 +952,10 @@
         else if (e.key === "Escape") closeCardInspector();
         return;
       }
-      // Don't hijack arrow keys while typing (e.g. in the artist search box)
+
       var tag = e.target && e.target.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
-      // Keyboard arrows when viewing #cardlist
+
       var hash = (window.location.hash || "").toLowerCase();
       if (hash === "#cardlist" || !hash) {
         if (e.key === "ArrowLeft") goToSlide(state.slideIdx - 1);
