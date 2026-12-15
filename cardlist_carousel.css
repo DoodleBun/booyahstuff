@@ -11,8 +11,8 @@
   --by-text: #FFFFFF;
   --by-muted: #8E95A5;
   --by-border: rgba(255, 255, 255, 0.14);
-  --by-surface: rgba(14, 16, 28, 0.82);
-  --by-surface-strong: rgba(14, 16, 28, 0.95);
+  --by-surface: rgba(14, 16, 28, 0.92);
+  --by-surface-strong: rgba(14, 16, 28, 0.97);
   --by-max-w: 1680px;
 }
 
@@ -55,112 +55,116 @@ body.booyah-modal-open {
   pointer-events: none !important;
 }
 
-
-.by-artist-directory {
-  margin-top: 2.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
-
-.by-az-bar {
+/* -------------------------------------------------------------
+   1. STAGE HEADER, SEARCH, A-Z BUTTON & VIEW TOGGLE
+   ------------------------------------------------------------- */
+.by-stage-header {
+  position: relative;
+  z-index: 30;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-}
-
-.by-az-btn {
-  min-width: 34px;
-  height: 34px;
-  padding: 0 0.55rem;
-  border-radius: 10px;
-  border: 2px solid #000000;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 18px;
   background: var(--by-surface);
-  color: var(--by-muted);
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  border: 3px solid #000000;
+  box-shadow: none;
+  margin-bottom: 1.5rem;
 }
 
-.by-az-btn:hover:not(:disabled) {
-  color: var(--by-text);
+.by-active-artist-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.by-active-artist-link:hover {
   transform: translateY(-1px);
 }
 
-.by-az-btn.active {
-  background: var(--by-yellow);
-  color: #0e101c;
-}
-
-.by-az-btn:disabled {
-  opacity: 0.28;
-  cursor: default;
-}
-
-.by-artist-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.65rem;
-}
-
-.by-artist-grid.is-hidden {
-  display: none;
-}
-
-.by-artist-card {
-  width: 108px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 0.35rem;
-  border-radius: 14px;
-  background: transparent;
-  border: 2px solid transparent;
-  color: var(--by-muted);
-  cursor: pointer;
-  font-family: inherit;
-  text-align: center;
-  transition: transform 0.18s ease, color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
-}
-
-.by-artist-card:hover {
-  color: var(--by-text);
-  transform: translateY(-2px);
-}
-
-.by-artist-card.active {
-  background: rgba(255, 229, 0, 0.12);
-  border-color: var(--by-yellow);
+.by-active-artist-link:hover .by-active-title {
   color: var(--by-yellow);
 }
 
-.by-artist-card-avatar {
-  width: 84px;
-  height: 84px;
-  border-radius: 14px;
+.by-active-artist-link.is-static {
+  cursor: default;
+}
+
+.by-active-artist-link.is-static:hover {
+  transform: none;
+}
+
+.by-active-artist-link.is-static:hover .by-active-title {
+  color: var(--by-text);
+}
+
+.by-active-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
   object-fit: cover;
   border: 3px solid #000000;
+  box-shadow: none;
   background: #141829;
-  display: block;
 }
 
-.by-artist-card-name {
+.by-active-title {
+  font-family: 'Russo One', 'Urbanist', sans-serif;
+  font-size: 2.15rem;
+  letter-spacing: 0.02em;
+  color: var(--by-text);
+  line-height: 1.1;
+  transition: color 0.18s ease;
+}
+
+.by-stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.by-volume-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.25rem;
+  border-radius: 14px;
+  border: 2px solid #000000;
+  box-shadow: none;
+}
+
+.by-volume-tab {
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--by-muted);
+  font-family: inherit;
   font-size: 0.82rem;
   font-weight: 800;
-  line-height: 1.2;
-  word-break: break-word;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
-.by-artist-card.is-filtered-out {
-  display: none;
+.by-volume-tab:hover {
+  color: var(--by-text);
 }
 
+.by-volume-tab.active {
+  background: var(--by-blue);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* Search Wrap & Bubble */
 .by-artist-search-wrap {
   position: relative;
   flex: 0 0 auto;
@@ -171,7 +175,55 @@ body.booyah-modal-open {
   border-radius: 14px;
   padding: 0.25rem;
   box-shadow: none;
-  transition: width 0.25s ease, padding 0.25s ease;
+}
+
+.by-artist-search-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--by-yellow);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.by-artist-search-btn:hover {
+  transform: scale(1.08);
+}
+
+.by-artist-search-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.by-artist-search-input {
+  width: 0;
+  opacity: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--by-text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0;
+  transition: width 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
+}
+
+.by-artist-search-wrap.open .by-artist-search-input {
+  width: 145px;
+  opacity: 1;
+  padding: 0 0.55rem 0 0.2rem;
+}
+
+.by-artist-search-input::placeholder {
+  color: var(--by-muted);
 }
 
 .by-search-dropdown {
@@ -235,168 +287,31 @@ body.booyah-modal-open {
   font-weight: 700;
 }
 
-.by-artist-search-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
+/* A-Z Trigger Button next to Search */
+.by-az-trigger-btn {
+  height: 40px;
+  padding: 0 0.8rem;
+  border-radius: 14px;
+  border: 2px solid #000000;
+  background: rgba(255, 255, 255, 0.06);
   color: var(--by-yellow);
+  font-family: 'Russo One', 'Urbanist', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  transition: transform 0.2s ease, color 0.2s ease;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
-.by-artist-search-btn:hover {
-  transform: scale(1.08);
-}
-
-.by-artist-search-btn svg {
-  width: 16px;
-  height: 16px;
-  display: block;
-}
-
-.by-artist-search-input {
-  width: 0;
-  opacity: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--by-text);
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  padding: 0;
-  transition: width 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
-}
-
-.by-artist-search-wrap.open .by-artist-search-input {
-  width: 145px;
-  opacity: 1;
-  padding: 0 0.55rem 0 0.2rem;
-}
-
-.by-artist-search-input::placeholder {
-  color: var(--by-muted);
-}
-
-
-.by-stage-header {
-  position: relative;
-  z-index: 30;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  border-radius: 18px;
-  background: var(--by-surface);
-  border: 3px solid #000000;
-  box-shadow: none;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  margin-bottom: 1.5rem;
-}
-
-.by-active-artist-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.9rem;
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.by-active-artist-link:hover {
+.by-az-trigger-btn:hover {
+  background: var(--by-yellow);
+  color: #0e101c;
   transform: translateY(-1px);
 }
 
-.by-active-artist-link:hover .by-active-title {
-  color: var(--by-yellow);
-}
-
-.by-active-artist-link:hover .by-active-avatar {
-  border-color: #000000;
-  box-shadow: none;
-}
-
-.by-active-artist-link.is-static {
-  cursor: default;
-}
-
-.by-active-artist-link.is-static:hover {
-  transform: none;
-}
-
-.by-active-artist-link.is-static:hover .by-active-title {
-  color: var(--by-text);
-}
-
-.by-active-avatar {
-  width: 58px;
-  height: 58px;
-  border-radius: 12px;
-  object-fit: cover;
-  border: 3px solid #000000;
-  box-shadow: none;
-}
-
-.by-active-title {
-  font-family: 'Russo One', 'Urbanist', sans-serif;
-  font-size: 2.15rem;
-  letter-spacing: 0.02em;
-  color: var(--by-text);
-  line-height: 1.1;
-  transition: color 0.2s ease;
-}
-
-.by-stage-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.by-volume-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: rgba(255, 255, 255, 0.06);
-  padding: 0.25rem;
-  border-radius: 14px;
-  border: 2px solid #000000;
-  box-shadow: none;
-}
-
-.by-volume-tab {
-  padding: 0.35rem 0.85rem;
-  border-radius: 999px;
-  border: none;
-  background: transparent;
-  color: var(--by-muted);
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.by-volume-tab:hover {
-  color: var(--by-text);
-}
-
-.by-volume-tab.active {
-  background: var(--by-blue);
-  color: #ffffff;
-  box-shadow: none;
-}
-
+/* View Toggle */
 .by-view-toggle {
   display: inline-flex;
   align-items: center;
@@ -419,7 +334,7 @@ body.booyah-modal-open {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
 .by-view-btn svg {
@@ -437,7 +352,9 @@ body.booyah-modal-open {
   color: #ffffff;
 }
 
-
+/* -------------------------------------------------------------
+   2. CAROUSEL STAGE (GPU-FAST 60FPS, 7 CARDS VISIBLE)
+   ------------------------------------------------------------- */
 .by-carousel-stage-wrap {
   position: relative;
   width: 100%;
@@ -460,10 +377,8 @@ body.booyah-modal-open {
   position: relative;
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
   pointer-events: none;
 }
-
 
 .by-slide {
   position: absolute;
@@ -480,29 +395,9 @@ body.booyah-modal-open {
   box-shadow: none !important;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.3s ease;
-  will-change: transform, opacity;
-}
-
-/* Hover glow (hidden by default, fades in only for a real mouse pointer) */
-.by-slide::after {
-  content: "";
-  position: absolute;
-  inset: 3%;
-  border-radius: 6%;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  box-shadow: 0 0 34px 10px rgba(255, 229, 0, 0.5);
-  transition: opacity 0.25s ease;
-  will-change: opacity;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .by-slide:hover::after {
-    opacity: 1;
-  }
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.18s ease;
+  will-change: transform;
 }
 
 .by-slide img {
@@ -512,12 +407,13 @@ body.booyah-modal-open {
   height: 100%;
   object-fit: contain;
   display: block;
-  filter: brightness(0.86);
-  transition: filter 0.3s ease;
 }
 
-.by-slide.is-center img {
-  filter: none;
+/* Slight glow ONLY on mouse hover */
+@media (hover: hover) and (pointer: fine) {
+  .by-slide:hover img {
+    filter: drop-shadow(0 0 14px rgba(255, 229, 0, 0.5));
+  }
 }
 
 .by-card-shield {
@@ -527,7 +423,7 @@ body.booyah-modal-open {
   background: transparent;
 }
 
-/* Carousel Arrows (solid background: blur over moving cards is very costly) */
+/* Carousel Arrows */
 .by-nav-arrow {
   position: absolute;
   top: 50%;
@@ -545,7 +441,7 @@ body.booyah-modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+  transition: background 0.18s ease, transform 0.18s ease, color 0.18s ease;
 }
 
 .by-nav-arrow:hover {
@@ -557,6 +453,9 @@ body.booyah-modal-open {
 .by-nav-prev { left: 0.75rem; }
 .by-nav-next { right: 0.75rem; }
 
+/* -------------------------------------------------------------
+   3. THUMBNAIL STRIP
+   ------------------------------------------------------------- */
 .by-carousel-footer {
   display: flex;
   flex-direction: column;
@@ -565,25 +464,8 @@ body.booyah-modal-open {
   margin-top: 1.5rem;
 }
 
-.by-counter-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.95rem;
-  border-radius: 999px;
-  background: var(--by-surface);
-  border: 1px solid var(--by-border);
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--by-text);
-}
-
-.by-counter-badge span.by-counter-num {
-  color: var(--by-yellow);
-}
-
 .by-thumb-strip {
-  position: relative; /* needed so thumb.offsetLeft is measured from the strip */
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -612,8 +494,8 @@ body.booyah-modal-open {
   border: none;
   opacity: 0.48;
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.06); /* placeholder while the image is not loaded */
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  background: rgba(255, 255, 255, 0.06);
+  transition: opacity 0.18s ease, transform 0.18s ease;
   padding: 0;
 }
 
@@ -635,6 +517,9 @@ body.booyah-modal-open {
   display: block;
 }
 
+/* -------------------------------------------------------------
+   4. GRID VIEW
+   ------------------------------------------------------------- */
 .by-grid-view {
   display: none;
   grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
@@ -657,13 +542,14 @@ body.booyah-modal-open {
   border: none !important;
   box-shadow: none !important;
   cursor: pointer;
-  filter: none;
-  transition: transform 0.22s ease, filter 0.22s ease;
+  transition: transform 0.2s ease;
 }
 
-.by-grid-card:hover {
-  transform: translateY(-5px) scale(1.03);
-  filter: drop-shadow(0 0 18px rgba(255, 229, 0, 0.75));
+@media (hover: hover) and (pointer: fine) {
+  .by-grid-card:hover {
+    transform: translateY(-5px) scale(1.03);
+    filter: drop-shadow(0 0 14px rgba(255, 229, 0, 0.5));
+  }
 }
 
 .by-grid-card img {
@@ -673,22 +559,187 @@ body.booyah-modal-open {
   display: block;
 }
 
+/* -------------------------------------------------------------
+   5. A-Z ARTISTS POPUP WINDOW (APPENDED TO BODY)
+   ------------------------------------------------------------- */
+.by-az-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  background: rgba(6, 8, 16, 0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.by-az-modal.open {
+  display: flex;
+}
+
+.by-az-window {
+  width: min(760px, 96vw);
+  max-height: 85vh;
+  background: var(--by-surface-strong);
+  border: 3px solid #000000;
+  border-radius: 20px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  color: var(--by-text);
+  font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.by-az-window-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.by-az-window-title {
+  font-family: 'Russo One', 'Urbanist', sans-serif;
+  font-size: 1.35rem;
+  color: var(--by-yellow);
+}
+
+.by-az-close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #000000;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.by-az-close-btn:hover {
+  background: var(--by-yellow);
+  color: #0e101c;
+}
+
+.by-az-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.by-az-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 0.55rem;
+  border-radius: 10px;
+  border: 2px solid #000000;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--by-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.by-az-btn:hover:not(:disabled) {
+  color: var(--by-text);
+  transform: translateY(-1px);
+}
+
+.by-az-btn.active {
+  background: var(--by-yellow);
+  color: #0e101c;
+}
+
+.by-az-btn:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.by-artist-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+
+.by-artist-card {
+  width: 108px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.35rem;
+  border-radius: 14px;
+  background: transparent;
+  border: 2px solid transparent;
+  color: var(--by-muted);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+  transition: transform 0.18s ease, color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.by-artist-card:hover {
+  color: var(--by-text);
+  transform: translateY(-2px);
+}
+
+.by-artist-card.active {
+  background: rgba(255, 229, 0, 0.12);
+  border-color: var(--by-yellow);
+  color: var(--by-yellow);
+}
+
+.by-artist-card-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 3px solid #000000;
+  background: #141829;
+  display: block;
+}
+
+.by-artist-card-name {
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.by-artist-card.is-filtered-out {
+  display: none;
+}
+
+/* -------------------------------------------------------------
+   6. ZOOMED LIGHTBOX INSPECTOR (BIGGER, NO 3D TILT, NO GLOW)
+   ------------------------------------------------------------- */
 .booyah-inspector-modal {
   position: fixed;
   inset: 0;
   z-index: 99999;
-  /* Full-screen blur was removed: a nearly opaque overlay looks similar and is far cheaper */
   background: rgba(6, 8, 16, 0.94);
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease;
-  padding: 1.5rem;
+  transition: opacity 0.2s ease;
+  padding: 1.25rem;
 }
 
 .booyah-inspector-modal.open {
+  display: flex;
   opacity: 1;
   pointer-events: auto;
 }
@@ -710,7 +761,7 @@ body.booyah-modal-open {
   align-items: center;
   justify-content: center;
   z-index: 999999;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
 .inspector-close-btn:hover {
@@ -729,21 +780,9 @@ body.booyah-modal-open {
 
 .inspector-card-container {
   position: relative;
-  width: min(380px, 76vw);
+  width: min(520px, 84vw);
+  max-height: 88vh;
   aspect-ratio: 63 / 88;
-  perspective: 1100px;
-}
-
-/* Static glow behind the tilting card (replaces the two animated drop-shadows) */
-.inspector-card-container::before {
-  content: "";
-  position: absolute;
-  inset: 3%;
-  border-radius: 6%;
-  z-index: -1;
-  pointer-events: none;
-  box-shadow: 0 0 36px 8px rgba(255, 229, 0, 0.45),
-              0 24px 50px rgba(0, 0, 0, 0.8);
 }
 
 .inspector-card-inner {
@@ -752,8 +791,6 @@ body.booyah-modal-open {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  transition: transform 0.12s ease-out;
-  will-change: transform;
 }
 
 .inspector-card-inner img {
@@ -777,7 +814,7 @@ body.booyah-modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
   flex-shrink: 0;
 }
 
@@ -787,7 +824,9 @@ body.booyah-modal-open {
   transform: scale(1.08);
 }
 
-
+/* -------------------------------------------------------------
+   7. RESPONSIVE (MOBILE)
+   ------------------------------------------------------------- */
 @media (max-width: 720px) {
   .by-carousel-viewport {
     height: 350px;
@@ -828,6 +867,10 @@ body.booyah-modal-open {
     gap: 0.5rem;
   }
 
+  .inspector-card-container {
+    width: min(420px, 78vw);
+  }
+
   .inspector-nav-btn {
     width: 38px;
     height: 38px;
@@ -835,14 +878,11 @@ body.booyah-modal-open {
   }
 }
 
-/* Respect "reduce motion" system settings */
 @media (prefers-reduced-motion: reduce) {
   .by-slide,
-  .by-slide::after,
   .by-slide img,
   .by-thumb,
-  .by-grid-card,
-  .inspector-card-inner {
+  .by-grid-card {
     transition: none !important;
   }
 }
