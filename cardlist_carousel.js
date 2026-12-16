@@ -6,7 +6,7 @@
   var ARTISTS = [
     { name: "Aperture Plushies", icon: "Aperture.jpg", profileUrl: "https://booyahtcg.com/#apertureplushies", volumes: [{ id: "ap", label: "Volume 1", n: 18 }] },
     { name: "B.A",               icon: "ba.jpg",       profileUrl: "https://booyahtcg.com/#ba",                volumes: [{ id: "ba", label: "Volume 1", n: 10 }] },
-    { name: "Beeps Creatures",   icon: "Beep.jpg",     profileUrl: "https://booyahtcg.com/#beepscreatures",  volumes: [{ id: "be", label: "Volume 1", n: 10 }] },
+    { name: "Beeps Creatures",   icon: "Beep.jpg",     profileUrl: "https://booyahtcg.com/#beepscreatures",   volumes: [{ id: "be", label: "Volume 1", n: 10 }] },
     { name: "CORKiE",            icon: "Co.jpg",       profileUrl: "https://booyahtcg.com/#corkie",           volumes: [{ id: "co", label: "Volume 1", n: 10 }] },
     { name: "Dead Bois",         icon: "de.jpg",       profileUrl: "https://booyahtcg.com/#deadbois",         volumes: [{ id: "de", label: "Volume 1", n: 10 }] },
     {
@@ -51,7 +51,6 @@
     cards: []
   };
 
-  // Continuous scroll state for 60fps smooth wheel & mobile touch
   var scrollPos = 0;
   var targetPos = 0;
   var animRaf = 0;
@@ -64,7 +63,6 @@
   var gridObserver = null;
   var gridDirty = true;
 
-  // Scoped modal references (avoids duplicate-ID conflicts on Carrd)
   var inspectorModalEl = null;
   var inspectorImgEl = null;
   var inspectorInnerEl = null;
@@ -73,28 +71,12 @@
   var inspectorZoom = 1;
   var carouselSyncPending = false;
 
-  var loaderTimer = null;
-
-  function showLoader() {
-    var loader = document.getElementById("byCarouselLoader");
-    if (!loader) return;
-    loader.classList.add("is-loading");
-    clearTimeout(loaderTimer);
-    loaderTimer = setTimeout(hideLoader, 4000);
-  }
-
-  function hideLoader() {
-    clearTimeout(loaderTimer);
-    var loader = document.getElementById("byCarouselLoader");
-    if (loader) loader.classList.remove("is-loading");
-  }
-
   function getVisibleRadius() {
     var w = window.innerWidth;
     var h = window.innerHeight;
-    if (w <= 600) return 1;                 // Mobile portrait: 3 cards
-    if (w <= 1024 || h <= 540) return 2;    // Tablet / landscape: 5 cards
-    return 3;                               // Desktop: 7 cards
+    if (w <= 600) return 1;
+    if (w <= 1024 || h <= 540) return 2;
+    return 3;
   }
 
   function pad(n) {
@@ -182,9 +164,6 @@
     selectArtist(-1);
   }
 
-  /* -------------------------------------------------------------
-     A-Z POPUP WINDOW + INTEGRATED SEARCH
-     ------------------------------------------------------------- */
   function openAzModal() {
     if (!azModalEl) return;
     if (azModalEl.parentNode !== document.body) {
@@ -341,9 +320,6 @@
     renderStageHeader();
   }
 
-  /* -------------------------------------------------------------
-     STAGE HEADER ("All Artists" + NikkiYay.png when ALL is active)
-     ------------------------------------------------------------- */
   function renderStageHeader() {
     var avatar = document.getElementById("byActiveAvatar");
     var title = document.getElementById("byActiveTitle");
@@ -408,19 +384,14 @@
     }
   }
 
-  /* -------------------------------------------------------------
-     CONTINUOUS 60FPS CAROUSEL ENGINE
-     ------------------------------------------------------------- */
   function renderDeck() {
     buildCardsForSelection();
     clearSlides();
     renderThumbStrip();
     gridDirty = true;
     if (state.viewMode === "grid") {
-      hideLoader();
       renderGridView();
     } else {
-      showLoader();
       renderCarouselFrame();
     }
   }
@@ -448,9 +419,6 @@
     var markReady = function () {
       if (!slide._ready) {
         slide._ready = true;
-        if (idx === state.slideIdx) {
-          hideLoader();
-        }
         renderCarouselFrame();
       }
     };
@@ -612,9 +580,6 @@
     startCarouselAnim();
   }
 
-  /* -------------------------------------------------------------
-     THUMBNAIL STRIP
-     ------------------------------------------------------------- */
   function renderThumbStrip() {
     var strip = document.getElementById("byThumbStrip");
     if (!strip) return;
@@ -681,9 +646,6 @@
     strip.scrollLeft = Math.max(0, thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2);
   }
 
-  /* -------------------------------------------------------------
-     GRID VIEW
-     ------------------------------------------------------------- */
   function renderGridView() {
     var grid = document.getElementById("byGridView");
     if (!grid) return;
@@ -784,9 +746,6 @@
     }, { passive: true });
   }
 
-  /* -------------------------------------------------------------
-     SMOOTH TOUCH & INSTANT-STOP WHEEL SCROLLING
-     ------------------------------------------------------------- */
   function bindSwipeAndDrag() {
     var viewport = document.getElementById("byCarouselViewport");
     if (!viewport) return;
@@ -876,7 +835,6 @@
       }
     });
 
-    // Smooth wheel scroll that stops immediately when wheel stops
     var wheelSnapTimer = null;
     viewport.addEventListener("wheel", function (e) {
       var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -894,9 +852,6 @@
     }, { passive: false });
   }
 
-  /* -------------------------------------------------------------
-     ZOOMED LIGHTBOX INSPECTOR + SCROLL-WHEEL ZOOM (1x - 3.5x)
-     ------------------------------------------------------------- */
   function applyInspectorZoom(originX, originY) {
     if (!inspectorInnerEl) return;
     if (originX !== undefined && originY !== undefined) {
