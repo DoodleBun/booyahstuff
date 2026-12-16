@@ -73,11 +73,28 @@
   var inspectorZoom = 1;
   var carouselSyncPending = false;
 
+  var loaderTimer = null;
+
+  function showLoader() {
+    var loader = document.getElementById("byCarouselLoader");
+    if (!loader) return;
+    loader.classList.add("is-loading");
+    clearTimeout(loaderTimer);
+    loaderTimer = setTimeout(hideLoader, 4000);
+  }
+
+  function hideLoader() {
+    clearTimeout(loaderTimer);
+    var loader = document.getElementById("byCarouselLoader");
+    if (loader) loader.classList.remove("is-loading");
+  }
+
   function getVisibleRadius() {
     var w = window.innerWidth;
-    if (w <= 600) return 0;   // Mobile portrait: 1 card
-    if (w <= 1024) return 2;  // Tablet / landscape: 5 cards
-    return 3;                 // Desktop: 7 cards
+    var h = window.innerHeight;
+    if (w <= 600) return 1;                 // Mobile portrait: 3 cards
+    if (w <= 1024 || h <= 540) return 2;    // Tablet / landscape: 5 cards
+    return 3;                               // Desktop: 7 cards
   }
 
   function pad(n) {
@@ -400,8 +417,10 @@
     renderThumbStrip();
     gridDirty = true;
     if (state.viewMode === "grid") {
+      hideLoader();
       renderGridView();
     } else {
+      showLoader();
       renderCarouselFrame();
     }
   }
@@ -429,6 +448,9 @@
     var markReady = function () {
       if (!slide._ready) {
         slide._ready = true;
+        if (idx === state.slideIdx) {
+          hideLoader();
+        }
         renderCarouselFrame();
       }
     };
@@ -458,15 +480,14 @@
 
   function getSpacing(track, visRadius) {
     if (spacingCache) return spacingCache;
-    if (visRadius === 0) {
-      spacingCache = 265;
-      return spacingCache;
-    }
-    var mobile = window.innerWidth <= 720;
-    var ideal = mobile ? 145 : 235;
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    var isLandscapePhone = h <= 540 && w > h;
+    var mobile = w <= 720;
+    var ideal = isLandscapePhone ? 125 : (mobile ? 150 : 235);
     var vw = track.clientWidth;
     if (!vw) return ideal;
-    var cardW = mobile ? 265 : 420;
+    var cardW = isLandscapePhone ? 190 : (mobile ? 265 : 420);
     var outerScale = Math.max(0.56, 1 - visRadius * 0.11);
     var outerHalf = (cardW * outerScale * Math.cos(16 * Math.PI / 180)) / 2;
     var persp = PERSPECTIVE / (PERSPECTIVE + Z_STEP * visRadius);
@@ -815,7 +836,7 @@
       lastX = curX;
       lastTime = now;
 
-      var sensitivity = window.innerWidth <= 600 ? 150 : 110;
+      var sensitivity = spacingCache || 135;
       targetPos = startScrollPos - dx / sensitivity;
     }, { passive: false });
 
@@ -824,7 +845,7 @@
       tracking = false;
       isDraggingTouch = false;
       if (isHorizontalSwipe) {
-        var boost = Math.abs(velocity) > 0.25 ? -velocity * 1.4 : 0;
+        var boost = Math.abs(velocity) > 0.35 ? Math.max(-2, Math.min(2, -velocity * 0.9)) : 0;
         targetPos = Math.round(targetPos + boost);
         startCarouselAnim();
         setTimeout(function () { state.justSwiped = false; }, 160);
