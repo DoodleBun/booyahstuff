@@ -36,7 +36,6 @@ body.booyah-modal-open {
   height: 100%;
 }
 
-/* Root container */
 .booyah-carousel-root {
   width: 100%;
   max-width: var(--by-max-w);
@@ -55,9 +54,6 @@ body.booyah-modal-open {
   pointer-events: none !important;
 }
 
-/* -------------------------------------------------------------
-   1. STAGE HEADER, SEARCH, A-Z BUTTON & VIEW TOGGLE
-   ------------------------------------------------------------- */
 .by-stage-header {
   position: relative;
   z-index: 30;
@@ -193,7 +189,6 @@ body.booyah-modal-open {
   box-shadow: none;
 }
 
-/* Search Wrap & Bubble */
 .by-artist-search-wrap {
   position: relative;
   flex: 0 0 auto;
@@ -317,7 +312,6 @@ body.booyah-modal-open {
   font-weight: 700;
 }
 
-/* A-Z Trigger Button next to Search */
 .by-az-trigger-btn {
   height: 42px;
   padding: 0 0.85rem;
@@ -340,7 +334,6 @@ body.booyah-modal-open {
   color: #0e101c;
 }
 
-/* View Toggle */
 .by-view-toggle {
   height: 42px;
   display: inline-flex;
@@ -382,9 +375,6 @@ body.booyah-modal-open {
   color: #ffffff;
 }
 
-/* -------------------------------------------------------------
-   2. CAROUSEL STAGE (GPU-FAST 60FPS, 7 CARDS VISIBLE)
-   ------------------------------------------------------------- */
 .by-carousel-stage-wrap {
   position: relative;
   width: 100%;
@@ -401,47 +391,6 @@ body.booyah-modal-open {
   align-items: center;
   justify-content: center;
   touch-action: pan-y;
-}
-
-/* Loading overlay with BooyahLogo2.png */
-.by-carousel-loader {
-  position: absolute;
-  inset: 0;
-  z-index: 35;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  background: rgba(14, 16, 28, 0.72);
-  border-radius: 16px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.22s ease;
-}
-
-.by-carousel-loader.is-loading {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.by-carousel-loader img {
-  width: min(170px, 42vw);
-  height: auto;
-  object-fit: contain;
-  animation: byLoaderPulse 1.2s ease-in-out infinite;
-}
-
-.by-carousel-loader span {
-  font-family: 'Russo One', 'Urbanist', sans-serif;
-  font-size: 0.95rem;
-  letter-spacing: 0.06em;
-  color: var(--by-yellow);
-}
-
-@keyframes byLoaderPulse {
-  0%, 100% { transform: scale(1); opacity: 0.9; }
-  50% { transform: scale(1.06); opacity: 1; }
 }
 
 .by-carousel-track {
@@ -480,7 +429,6 @@ body.booyah-modal-open {
   transition: transform 0.2s ease, filter 0.2s ease;
 }
 
-/* Gold border + light zoom-in ONLY on mouse hover */
 @media (hover: hover) and (pointer: fine) {
   .by-slide:hover img {
     transform: scale(1.045);
@@ -495,7 +443,6 @@ body.booyah-modal-open {
   background: transparent;
 }
 
-/* Carousel Arrows */
 .by-nav-arrow {
   position: absolute;
   top: 50%;
@@ -525,9 +472,6 @@ body.booyah-modal-open {
 .by-nav-prev { left: 0.75rem; }
 .by-nav-next { right: 0.75rem; }
 
-/* -------------------------------------------------------------
-   3. THUMBNAIL STRIP
-   ------------------------------------------------------------- */
 .by-carousel-footer {
   display: flex;
   flex-direction: column;
@@ -589,9 +533,6 @@ body.booyah-modal-open {
   display: block;
 }
 
-/* -------------------------------------------------------------
-   4. GRID VIEW
-   ------------------------------------------------------------- */
 .by-grid-view {
   display: none;
   grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
@@ -631,9 +572,6 @@ body.booyah-modal-open {
   display: block;
 }
 
-/* -------------------------------------------------------------
-   5. A-Z ARTISTS POPUP WINDOW (APPENDED TO BODY)
-   ------------------------------------------------------------- */
 .by-az-modal {
   position: fixed;
   inset: 0;
@@ -813,9 +751,6 @@ body.booyah-modal-open {
   display: none;
 }
 
-/* -------------------------------------------------------------
-   6. ZOOMED LIGHTBOX INSPECTOR (BIGGER, NO 3D TILT, NO GLOW)
-   ------------------------------------------------------------- */
 .booyah-inspector-modal {
   position: fixed;
   inset: 0;
@@ -926,9 +861,6 @@ body.booyah-modal-open {
   transform: scale(1.08);
 }
 
-/* -------------------------------------------------------------
-   7. RESPONSIVE (MOBILE)
-   ------------------------------------------------------------- */
 @media (max-width: 720px) {
   .by-carousel-viewport {
     height: 410px;
@@ -1034,7 +966,6 @@ body.booyah-modal-open {
   }
 }
 
-/* Mobile landscape: keep carousel cards uncropped */
 @media (max-height: 540px) and (orientation: landscape) {
   .by-carousel-viewport {
     height: min(64vh, 290px);
