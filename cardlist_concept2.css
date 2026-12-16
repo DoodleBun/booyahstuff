@@ -133,8 +133,8 @@ body.booyah-modal-open {
 }
 
 .by-active-artist-link.is-all-artists .by-active-avatar {
-  width: 76px;
-  height: 76px;
+  width: 96px;
+  height: 96px;
   border: none;
   border-radius: 0;
   background: transparent;
@@ -407,6 +407,7 @@ body.booyah-modal-open {
   position: relative;
   width: 100%;
   height: 100%;
+  transform-style: preserve-3d;
   pointer-events: none;
 }
 
@@ -425,8 +426,6 @@ body.booyah-modal-open {
   box-shadow: none !important;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.18s ease;
   will-change: transform;
 }
 
@@ -437,12 +436,14 @@ body.booyah-modal-open {
   height: 100%;
   object-fit: contain;
   display: block;
+  transition: transform 0.2s ease, filter 0.2s ease;
 }
 
-/* Slight glow ONLY on mouse hover */
+/* Gold border + light zoom-in ONLY on mouse hover */
 @media (hover: hover) and (pointer: fine) {
   .by-slide:hover img {
-    filter: drop-shadow(0 0 14px rgba(255, 229, 0, 0.5));
+    transform: scale(1.045);
+    filter: drop-shadow(0 0 2px #FFE500) drop-shadow(0 0 12px rgba(255, 229, 0, 0.55));
   }
 }
 
@@ -577,8 +578,8 @@ body.booyah-modal-open {
 
 @media (hover: hover) and (pointer: fine) {
   .by-grid-card:hover {
-    transform: translateY(-5px) scale(1.03);
-    filter: drop-shadow(0 0 14px rgba(255, 229, 0, 0.5));
+    transform: translateY(-5px) scale(1.05);
+    filter: drop-shadow(0 0 2px #FFE500) drop-shadow(0 0 14px rgba(255, 229, 0, 0.55));
   }
 }
 
@@ -625,7 +626,13 @@ body.booyah-modal-open {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
+}
+
+.by-az-window-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .by-az-window-title {
@@ -710,18 +717,18 @@ body.booyah-modal-open {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.35rem;
   overflow-y: auto;
   padding: 0.25rem;
 }
 
 .by-artist-card {
-  width: 118px;
+  width: 106px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 0.35rem;
+  gap: 0.4rem;
+  padding: 0.35rem 0.2rem;
   border-radius: 14px;
   background: transparent;
   border: 2px solid transparent;
@@ -744,8 +751,8 @@ body.booyah-modal-open {
 }
 
 .by-artist-card-avatar {
-  width: 84px;
-  height: 84px;
+  width: 92px;
+  height: 92px;
   border-radius: 14px;
   object-fit: cover;
   border: 3px solid #000000;
@@ -830,10 +837,11 @@ body.booyah-modal-open {
 
 .inspector-card-container {
   position: relative;
-  height: min(86vh, 880px);
+  height: min(90vh, 960px);
   width: auto;
-  max-width: 82vw;
+  max-width: 88vw;
   aspect-ratio: 63 / 88;
+  overflow: visible;
 }
 
 .inspector-card-inner {
@@ -842,6 +850,8 @@ body.booyah-modal-open {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
+  transition: transform 0.12s ease-out;
+  will-change: transform;
 }
 
 .inspector-card-inner img {
@@ -880,11 +890,11 @@ body.booyah-modal-open {
    ------------------------------------------------------------- */
 @media (max-width: 720px) {
   .by-carousel-viewport {
-    height: 350px;
+    height: 410px;
   }
 
   .by-slide {
-    width: 220px;
+    width: 265px;
   }
 
   .by-grid-view {
@@ -902,25 +912,38 @@ body.booyah-modal-open {
   .by-nav-next { right: 0.25rem; }
 
   .by-stage-header {
-    padding: 0.85rem 1rem;
+    padding: 0.9rem 1rem;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.75rem;
+  }
+
+  .by-active-artist-link {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.75rem;
   }
 
   .by-active-avatar {
-    width: 48px;
-    height: 48px;
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
   }
 
   .by-active-artist-link.is-all-artists .by-active-avatar {
-  width: 76px;
-  height: 76px;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  object-fit: contain;
-}
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+  }
 
-.by-active-title {
-    font-size: 1.75rem;
+  .by-active-title {
+    font-size: 1.65rem;
+  }
+
+  .by-stage-controls {
+    width: 100%;
+    justify-content: flex-start;
   }
 
   .inspector-stage {
