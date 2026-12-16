@@ -403,6 +403,47 @@ body.booyah-modal-open {
   touch-action: pan-y;
 }
 
+/* Loading overlay with BooyahLogo2.png */
+.by-carousel-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  background: rgba(14, 16, 28, 0.72);
+  border-radius: 16px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.by-carousel-loader.is-loading {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.by-carousel-loader img {
+  width: min(170px, 42vw);
+  height: auto;
+  object-fit: contain;
+  animation: byLoaderPulse 1.2s ease-in-out infinite;
+}
+
+.by-carousel-loader span {
+  font-family: 'Russo One', 'Urbanist', sans-serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  color: var(--by-yellow);
+}
+
+@keyframes byLoaderPulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
 .by-carousel-track {
   position: relative;
   width: 100%;
@@ -914,14 +955,14 @@ body.booyah-modal-open {
   .by-stage-header {
     padding: 0.9rem 1rem;
     flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
+    align-items: center;
+    text-align: center;
     gap: 0.75rem;
   }
 
   .by-active-artist-link {
-    width: 100%;
-    justify-content: flex-start;
+    width: auto;
+    justify-content: center;
     gap: 0.75rem;
   }
 
@@ -943,7 +984,7 @@ body.booyah-modal-open {
 
   .by-stage-controls {
     width: 100%;
-    justify-content: flex-start;
+    justify-content: center;
   }
 
   .inspector-stage {
@@ -960,6 +1001,53 @@ body.booyah-modal-open {
     width: 38px;
     height: 38px;
     font-size: 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .by-az-window {
+    padding: 0.9rem;
+    gap: 0.75rem;
+  }
+
+  .by-artist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 0.45rem 0.25rem;
+    justify-items: center;
+  }
+
+  .by-artist-card {
+    width: 100%;
+    padding: 0.25rem 0.1rem;
+    gap: 0.3rem;
+  }
+
+  .by-artist-card-avatar {
+    width: 66px;
+    height: 66px;
+    border-radius: 12px;
+  }
+
+  .by-artist-card-name {
+    font-size: 0.68rem;
+  }
+}
+
+/* Mobile landscape: keep carousel cards uncropped */
+@media (max-height: 540px) and (orientation: landscape) {
+  .by-carousel-viewport {
+    height: min(64vh, 290px);
+  }
+
+  .by-slide {
+    width: min(190px, 42vh);
+  }
+
+  .inspector-card-container {
+    height: 82vh;
+    width: auto;
+    max-width: 78vw;
   }
 }
 
